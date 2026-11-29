@@ -39,14 +39,14 @@ CampusBazar is designed around four key entities:
 
 ```
 CampusBazar/
-├── index.html                 # Homepage with header, search & horizontal navigation
-├── login.html                 # Unified multi-role login portal
-├── student_registration.html  # Student registration (buyer & seller)
-├── alumni_registration.html   # Dedicated registration form for alumni
-├── teacher.html               # Faculty member registration
-├── admin.html                 # System administration portal
+├── index.php                  # Homepage with header, search & horizontal navigation
+├── login.php                  # Unified multi-role login portal
+├── student_registration.php   # Student registration with server-side PHP validation
+├── alumni_registration.php    # Dedicated registration form for alumni with PHP validation
+├── teacher.php                # Faculty member registration with PHP validation
+├── admin.php                  # System administration portal with PHP validation
 ├── README.md                  # Project overview and documentation
-├── js/                        # Client-Side Form Validation Scripts
+├── js/                        # Client-Side Form Validation Scripts (preserved)
 │   ├── student.js             # Student registration validation & popups
 │   ├── alumni.js              # Alumni registration validation & popups
 │   ├── teacher.js             # Faculty registration validation & popups
@@ -55,7 +55,7 @@ CampusBazar/
 └── css/                       # Modular CSS Design System (Lab Task 02)
     ├── base.css               # Box model reset, containers & buttons
     ├── navbar.css             # Sticky header & horizontal menu with hover/active states
-    ├── forms.css              # Universal form containers, fieldsets & inputs
+    ├── forms.css              # Universal form containers, fieldsets, inputs & PHP alerts
     ├── home/home.css          # Homepage hero, cards & category styling
     ├── auth/login.css         # Unified login styling
     ├── student/student.css    # Student portal styling
@@ -81,10 +81,11 @@ CampusBazar/
 
 ## 🛠️ Technology Stack
 
-- **Markup:** HTML5 (semantic elements, native form validation, table grid layouts)
+- **Backend:** PHP 8.x (server-side form validation, sticky inputs, error/success messaging on same page)
+- **Markup:** HTML5 (semantic elements, table grid layouts)
 - **Styling:** CSS3 (modular design system, CSS variables, Flexbox, Grid, responsive `@media` queries)
-- **Scripting:** Vanilla JavaScript (ES6+, client-side persistence via `localStorage`)
-- **Compatibility:** 100% dependency-free, running natively in any modern web browser.
+- **Scripting:** Vanilla JavaScript (client-side validation preserved in `js/`)
+- **Compatibility:** 100% dependency-free, running natively with PHP built-in web server or Apache/XAMPP.
 
 ---
 
@@ -98,10 +99,11 @@ CampusBazar/
    ```bash
    cd campusbazar
    ```
-3. Open any HTML file directly in your preferred web browser:
-   - Double-click `login.html` to access the main portal.
-   - Double-click `alumni_registration.html` to test the alumni registration workflow.
-   - No servers, compilers, or build tools required.
+3. Start the PHP built-in web server:
+   ```bash
+   php -S localhost:8000
+   ```
+4. Open `http://localhost:8000` in your web browser.
 
 ---
 

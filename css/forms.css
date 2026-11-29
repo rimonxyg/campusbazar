@@ -194,3 +194,55 @@ input[type="checkbox"] {
     padding: 5px 0;
   }
 }
+
+/* PHP Form Validation Alerts & Messages */
+.form-alert {
+  padding: 14px 18px;
+  border-radius: 6px;
+  margin-bottom: 22px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.form-alert-error {
+  background-color: #fee2e2;
+  border: 1px solid #f87171;
+  color: #991b1b;
+}
+
+.form-alert-error strong {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 15px;
+}
+
+.form-alert-error ul {
+  margin: 0 0 0 20px;
+  padding: 0;
+}
+
+.form-alert-error li {
+  margin-bottom: 4px;
+}
+
+.form-alert-success {
+  background-color: #d1fae5;
+  border: 1px solid #34d399;
+  color: #065f46;
+  font-weight: 500;
+}
+
+.form-alert-success strong {
+  display: block;
+  font-size: 15px;
+  margin-bottom: 4px;
+}
+
+.field-error {
+  display: block;
+  color: #dc2626;
+  font-size: 12px;
+  font-weight: bold;
+  margin-top: 4px;
+}
+
