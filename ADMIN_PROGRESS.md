@@ -160,7 +160,7 @@ Tested on PHP 8.3.6 built-in server with curl (cookie jar) and headless Chromium
 ## 🔗 Git status
 | Item | Value |
 |---|---|
-| Latest Git commit | `ff11bfd` |
+| Latest Git commit | `b14d865` |
 | GitHub push status | Phases 1–2 ✅ pushed; Phase 2.5 see commit log |
 | Branch URL | https://github.com/rimonxyg/campusbazar/tree/feature/hasib-admin |
 | Pull Request URL | Not opened yet (will open only when HASIB approves) |
@@ -192,4 +192,4 @@ Tested on PHP 8.3.6 built-in server with curl (cookie jar) and headless Chromium
 |---|---|---|
 | 1 | `09d2116` Add admin dashboard with user, listing and report moderation (demo data) | ✅ Pushed |
 | 2 | `ff11bfd` Add admin login, logout and role-based access to admin dashboard | ✅ Pushed |
-| 2.5 | (filled in after push) | (pending) |
+| 2.5 | `b14d865` Restructure admin module into view/control/model folders (teacher's style) | ✅ Pushed |
