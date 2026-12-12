@@ -125,7 +125,7 @@ Tested on XAMPP PHP 8.0.30 (`php -S localhost:8000`) with curl + cookie jar. `ph
 ## 🔗 Git status
 | Item | Value |
 |---|---|
-| Latest Git commit | `09d2116` |
+| Latest Git commit | `ff11bfd` |
 | GitHub push status | ✅ Pushed to feature/hasib-admin |
 | Branch URL | https://github.com/rimonxyg/campusbazar/tree/feature/hasib-admin |
 | Pull Request URL | Not opened yet (will open only when HASIB approves) |
@@ -149,3 +149,4 @@ Tested on XAMPP PHP 8.0.30 (`php -S localhost:8000`) with curl + cookie jar. `ph
 | Phase | Commit | Pushed |
 |---|---|---|
 | 1 | `09d2116` Add admin dashboard with user, listing and report moderation (demo data) | ✅ Pushed |
+| 2 | `ff11bfd` Add admin login, logout and role-based access to admin dashboard | ✅ Pushed |
