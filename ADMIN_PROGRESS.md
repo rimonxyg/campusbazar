@@ -2,19 +2,19 @@
 
 **Owner:** M. Hasibul Khan ([@ehacker76](https://github.com/ehacker76))
 **Branch:** `feature/hasib-admin` (never pushed to `main`; merge only after approval)
-**Last updated:** 2026-12-12 (Phase 1)
+**Last updated:** 2026-12-12 (Phase 2)
 
 ---
 
-## Overall completion: ~40%
+## Overall completion: ~60%
 
-Rough estimate based on the phase list below (Phase 1 done out of 5 planned phases, with Phase 1 being the largest UI piece). The dashboard works with demo data only; nothing is saved to a database yet.
+Rough estimate based on the phase list below (Phases 0–2 of 5 done). The dashboard works with demo data only; nothing is saved to a database yet.
 
 | Phase | Description | Status |
 |---|---|---|
 | 0 | Admin registration form (`admin.php`, PHP validation) | ✅ Done (already on `main`) |
 | 1 | Admin dashboard UI + actions with demo data (session) | ✅ Done & tested |
-| 2 | Admin login + session protection (only logged-in admins can open the dashboard) | ⏳ Pending |
+| 2 | Admin login + session protection + role-based access (separate `admin_login.php`, shared `login.php` not touched) | ✅ Done & tested |
 | 3 | MySQL database: users, listings, reports tables + connect dashboard | ⏳ Pending (waiting for team DB decision) |
 | 4 | Save admin registration to DB (hashed password) | ⏳ Pending |
 | 5 | Final polish, link dashboard from navbar/login, README update | ⏳ Pending |
@@ -33,11 +33,19 @@ Rough estimate based on the phase list below (Phase 1 done out of 5 planned phas
 - Responsive layout (sidebar stacks under 900px)
 - Follows team conventions: same header markup, `base.css` + `navbar.css` + `forms.css`, admin styles under `css/admin/`, no JavaScript
 
+### Phase 2
+- `admin_auth.php`: shared session helper, 3 demo admin accounts, password stored only as a `password_hash()` hash
+- `admin_login.php`: separate admin login (Admin ID or email + password), server-side validation, `password_verify()`, `session_regenerate_id()`
+- `admin_logout.php`: clears admin session and returns to login
+- `admin_dashboard.php` now requires login (redirects to `admin_login.php?required=1`)
+- Role-based access: Super Admin = all tabs; Product Manager = Overview + Listings; Order Manager = Overview + Reports. Blocked tabs and blocked POST actions show an error
+- "Needs Your Attention" only shows links the role can open; Logout goes to `admin_logout.php`
+
 ## 🔨 Currently working on
-- Nothing in progress. Waiting for HASIB's review of Phase 1.
+- Nothing in progress. Waiting for HASIB's review of Phase 2.
 
 ## ⏳ Pending tasks
-- Phase 2: admin login check with `session_start()` / `$_SESSION` and redirect from `login.php` when role = Admin
+- Later (needs team agreement): send Admin role from the shared `login.php` to `admin_login.php`
 - Phase 3: MySQL schema + `db.php` connection (needs agreement with team so every module uses the same DB)
 - Phase 4: store admin registrations in DB with `password_hash()`
 - Phase 5: add "Admin Dashboard" link in the navbar/footer, update README
@@ -50,9 +58,13 @@ Rough estimate based on the phase list below (Phase 1 done out of 5 planned phas
 | `admin_dashboard.php` | Admin dashboard (all 4 sections, actions, filters) |
 | `css/admin/dashboard.css` | Dashboard styles |
 | `ADMIN_PROGRESS.md` | This tracker |
+| `admin_auth.php` | Admin session/auth helper + demo accounts + role permissions |
+| `admin_login.php` | Admin login page |
+| `admin_logout.php` | Admin logout |
 
 ## ✏️ Modified files
-- None. No existing team file was changed.
+- `admin_dashboard.php` (login required, role-based tabs, logout)
+- No teammate's file was changed.
 
 ---
 
@@ -77,11 +89,36 @@ Tested on PHP 8.3.6 built-in server (`php -S`), with curl and headless Chromium 
 | XAMPP PHP 8.0.30 on Windows (`php -S`): `php -l` clean, all 4 tabs + CSS return HTTP 200, no warnings | ✅ Pass |
 | XAMPP Apache (htdocs) | ❌ Not tested yet |
 
+## 🧪 Testing results (Phase 2)
+Tested on XAMPP PHP 8.0.30 (`php -S localhost:8000`) with curl + cookie jar. `php -l` clean on all 4 `admin_*.php` files.
+
+| Test | Result |
+|---|---|
+| Dashboard without login → 302 to `admin_login.php?required=1` (+ message shown) | ✅ Pass |
+| Wrong password → "Invalid Admin ID/email or password." | ✅ Pass |
+| Empty ID / short password → field errors | ✅ Pass |
+| ADM-2026-01 / Admin@123 → 302 to dashboard, 4 menu tabs, name shown | ✅ Pass |
+| Login page while logged in → redirect to dashboard | ✅ Pass |
+| listings@campusbazar.test → only Overview + Listing Moderation; todo shows only listing links | ✅ Pass |
+| Product Manager `?tab=users` → "cannot open that section" (Overview shown) | ✅ Pass |
+| Product Manager POST approve user 5 → "not allowed to do this"; approve listing 101 works | ✅ Pass |
+| ADM-2026-03 resolves report 501; remove listing 101 → "not allowed" | ✅ Pass |
+| Logout → 302 to `admin_login.php?logout=1` + message; dashboard locked again | ✅ Pass |
+| PHP warnings/notices | ✅ None |
+| XAMPP Apache (htdocs) | ❌ Not tested yet |
+
+## 👤 Demo admin accounts (test data only)
+| Admin ID | Email | Role | Password |
+|---|---|---|---|
+| ADM-2026-01 | admin@campusbazar.test | Super Admin | Admin@123 |
+| ADM-2026-02 | listings@campusbazar.test | Product Manager | Admin@123 |
+| ADM-2026-03 | orders@campusbazar.test | Order Manager | Admin@123 |
+
 ## 🐞 Known bugs and blockers
-- **Not a real login yet:** anyone who knows the URL can open `admin_dashboard.php` (fixed in Phase 2).
 - **Demo data only:** changes are kept in the PHP session and disappear when the browser session ends. No database exists in the project yet.
 - **Blocker for Phase 3:** the team has not decided on a database / table structure.
-- `Logout` button currently only links to `login.php`.
+- Demo accounts only: `admin.php` registration does not create a login account yet (needs DB, Phase 4).
+- Shared `login.php` does not send admins to `admin_login.php` yet (left untouched on purpose).
 
 ---
 
@@ -100,6 +137,7 @@ Tested on PHP 8.3.6 built-in server (`php -S`), with curl and headless Chromium 
 
 | Page | XAMPP URL | PHP server URL |
 |---|---|---|
+| Admin Login | http://localhost/campusbazar/admin_login.php | http://localhost:8000/admin_login.php |
 | Admin Dashboard | http://localhost/campusbazar/admin_dashboard.php | http://localhost:8000/admin_dashboard.php |
 | Users tab | http://localhost/campusbazar/admin_dashboard.php?tab=users | http://localhost:8000/admin_dashboard.php?tab=users |
 | Listings tab | http://localhost/campusbazar/admin_dashboard.php?tab=listings | http://localhost:8000/admin_dashboard.php?tab=listings |

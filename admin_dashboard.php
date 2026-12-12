@@ -5,7 +5,8 @@
 // that approve / reject / suspend actions persist while testing.
 // Replace the seed arrays with MySQL queries once the DB exists.
 // ============================================================
-session_start();
+require "admin_auth.php";
+cb_require_admin(); // only logged-in admins may open this page
 
 // ---------- 1. Seed demo data (only once per session) ----------
 if (!isset($_SESSION["cb_admin_seeded"]) || isset($_GET["reset"])) {
@@ -37,20 +38,34 @@ $users    = &$_SESSION["cb_users"];
 $listings = &$_SESSION["cb_listings"];
 $reports  = &$_SESSION["cb_reports"];
 
-// Demo admin profile (will come from login session later)
-$admin_name = isset($_SESSION["admin_name"]) ? $_SESSION["admin_name"] : "M. Hasibul Khan";
-$admin_role = isset($_SESSION["admin_role"]) ? $_SESSION["admin_role"] : "Super Admin";
+// Logged-in admin (set by admin_login.php)
+$admin_name = $_SESSION["admin_name"];
+$admin_role = $_SESSION["admin_role"];
 
-// ---------- 2. Current tab ----------
-$tabs = ["overview" => "Overview", "users" => "User Management", "listings" => "Listing Moderation", "reports" => "Reports & Disputes"];
+// ---------- 2. Current tab (limited by admin role) ----------
+$all_tabs = ["overview" => "Overview", "users" => "User Management", "listings" => "Listing Moderation", "reports" => "Reports & Disputes"];
+$allowed_tabs = isset($ROLE_TABS[$admin_role]) ? $ROLE_TABS[$admin_role] : ["overview"];
+$tabs = [];
+foreach ($all_tabs as $key => $label) {
+    if (in_array($key, $allowed_tabs)) {
+        $tabs[$key] = $label;
+    }
+}
 $tab = isset($_GET["tab"]) ? trim($_GET["tab"]) : "overview";
-if (!array_key_exists($tab, $tabs)) {
+$access_denied = false;
+if (!array_key_exists($tab, $all_tabs)) {
+    $tab = "overview";
+} elseif (!array_key_exists($tab, $tabs)) {
+    $access_denied = true;
     $tab = "overview";
 }
 
 // ---------- 3. Handle actions (server-side validation) ----------
 $errors = [];
 $success_msg = "";
+if ($access_denied) {
+    $errors[] = "Your role (" . $admin_role . ") cannot open that section.";
+}
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $entity = isset($_POST["entity"]) ? trim($_POST["entity"]) : "";
@@ -63,8 +78,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         "report"  => ["resolve" => "Resolved", "dismiss" => "Dismissed", "reopen" => "Open"],
     ];
 
+    $entity_tab = ["user" => "users", "listing" => "listings", "report" => "reports"];
+
     if (!isset($allowed[$entity])) {
         $errors[] = "Invalid item type.";
+    } elseif (!in_array($entity_tab[$entity], $allowed_tabs)) {
+        $errors[] = "Your role (" . $admin_role . ") is not allowed to do this.";
     } elseif (!isset($allowed[$entity][$action])) {
         $errors[] = "Invalid action selected.";
     } elseif ($id === "" || !is_numeric($id)) {
@@ -192,7 +211,7 @@ $max_role = max(1, max($role_counts));
 
       <div class="nav-actions">
         <span class="admin-who"><?php echo htmlspecialchars($admin_name); ?> <span class="admin-badge"><?php echo htmlspecialchars($admin_role); ?></span></span>
-        <a href="login.php" class="btn btn-outline">Logout</a>
+        <a href="admin_logout.php" class="btn btn-outline">Logout</a>
       </div>
     </div>
   </header>
@@ -267,10 +286,16 @@ $max_role = max(1, max($role_counts));
           <section class="dash-panel">
             <h3>Needs Your Attention</h3>
             <ul class="todo-list">
+              <?php if (isset($tabs["users"])): ?>
               <li><a href="admin_dashboard.php?tab=users&amp;status=Pending"><?php echo $pending_users; ?> account(s) waiting for verification</a></li>
+              <?php endif; ?>
+              <?php if (isset($tabs["listings"])): ?>
               <li><a href="admin_dashboard.php?tab=listings&amp;status=Pending"><?php echo cb_count($listings, "status", "Pending"); ?> listing(s) waiting for approval</a></li>
               <li><a href="admin_dashboard.php?tab=listings&amp;status=Flagged"><?php echo cb_count($listings, "status", "Flagged"); ?> flagged listing(s)</a></li>
+              <?php endif; ?>
+              <?php if (isset($tabs["reports"])): ?>
               <li><a href="admin_dashboard.php?tab=reports&amp;status=Open"><?php echo $open_reports; ?> open report(s) / dispute(s)</a></li>
+              <?php endif; ?>
             </ul>
           </section>
         </div>
