@@ -74,22 +74,22 @@ Tested on PHP 8.3.6 built-in server (`php -S`), with curl and headless Chromium 
 | `<script>` in search box is escaped | ✅ Pass |
 | "Reset demo data" restores original data | ✅ Pass |
 | PHP warnings/notices in server log | ✅ None |
-| Tested in XAMPP on Windows | ❌ Not tested yet |
+| XAMPP PHP 8.0.30 on Windows (`php -S`): `php -l` clean, all 4 tabs + CSS return HTTP 200, no warnings | ✅ Pass |
+| XAMPP Apache (htdocs) | ❌ Not tested yet |
 
 ## 🐞 Known bugs and blockers
 - **Not a real login yet:** anyone who knows the URL can open `admin_dashboard.php` (fixed in Phase 2).
 - **Demo data only:** changes are kept in the PHP session and disappear when the browser session ends. No database exists in the project yet.
 - **Blocker for Phase 3:** the team has not decided on a database / table structure.
 - `Logout` button currently only links to `login.php`.
-- **Blocker for pushing:** the Claude GitHub App is not installed on `rimonxyg/campusbazar`, so the branch could not be pushed from the cloud session.
 
 ---
 
 ## 🔗 Git status
 | Item | Value |
 |---|---|
-| Latest Git commit | `8d50b09` (local only) |
-| GitHub push status | ❌ Push failed (HTTP 403): Claude GitHub App has no access to `rimonxyg/campusbazar` |
+| Latest Git commit | `09d2116` |
+| GitHub push status | ✅ Pushed to feature/hasib-admin |
 | Branch URL | https://github.com/rimonxyg/campusbazar/tree/feature/hasib-admin |
 | Pull Request URL | Not opened yet (will open only when HASIB approves) |
 
@@ -110,4 +110,4 @@ Tested on PHP 8.3.6 built-in server (`php -S`), with curl and headless Chromium 
 ## 📜 Commit log
 | Phase | Commit | Pushed |
 |---|---|---|
-| 1 | `8d50b09` Add admin dashboard with user, listing and report moderation (demo data) | ❌ Not pushed (403, no GitHub access) |
+| 1 | `09d2116` Add admin dashboard with user, listing and report moderation (demo data) | ✅ Pushed |
