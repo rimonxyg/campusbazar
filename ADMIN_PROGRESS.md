@@ -139,7 +139,7 @@ Tested on PHP 8.3.6 built-in server with curl (cookie jar) and headless Chromium
 | JS `myVal()`: empty submit shows both errors and sends no request; valid login goes through | ✅ Pass |
 | PHP warnings/notices | ✅ None |
 | Total automated checks | 40/40 pass + browser JS check |
-| Phase 2.5 on your PC (XAMPP PHP) | see commit log / next update |
+| Phase 2.5 on your PC (XAMPP PHP) | ✅ Pass (XAMPP PHP 8.0.30, php -S) |
 | XAMPP Apache (htdocs) | ❌ Not tested yet |
 
 ## 👤 Demo admin accounts (test data only)
