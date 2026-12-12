@@ -1,200 +1,22 @@
-<?php
-// ============================================================
-// CampusBazar — Admin Dashboard
-// Pure PHP (no database yet). Demo data lives in $_SESSION so
-// that approve / reject / suspend actions persist while testing.
-// Replace the seed arrays with MySQL queries once the DB exists.
-// ============================================================
-require "admin_auth.php";
-cb_require_admin(); // only logged-in admins may open this page
-
-// ---------- 1. Seed demo data (only once per session) ----------
-if (!isset($_SESSION["cb_admin_seeded"]) || isset($_GET["reset"])) {
-    $_SESSION["cb_users"] = [
-        ["id" => 1, "name" => "Tanvir Ahmed",     "role" => "Student", "uid" => "22-47811-1", "email" => "tanvir@student.aiub.edu", "joined" => "2026-11-02", "status" => "Active"],
-        ["id" => 2, "name" => "Nusrat Jahan",     "role" => "Alumni",  "uid" => "18-36120-2", "email" => "nusrat.j@gmail.com",      "joined" => "2026-11-20", "status" => "Pending"],
-        ["id" => 3, "name" => "Dr. Kamal Hossain","role" => "Teacher", "uid" => "T-1042",     "email" => "kamal@aiub.edu",          "joined" => "2026-10-28", "status" => "Active"],
-        ["id" => 4, "name" => "Rafiul Islam",     "role" => "Student", "uid" => "23-51234-3", "email" => "rafiul@student.aiub.edu", "joined" => "2026-12-01", "status" => "Pending"],
-        ["id" => 5, "name" => "Sadia Rahman",     "role" => "Alumni",  "uid" => "17-33456-1", "email" => "sadia.r@yahoo.com",       "joined" => "2026-12-05", "status" => "Pending"],
-        ["id" => 6, "name" => "Mahin Chowdhury",  "role" => "Student", "uid" => "21-44012-2", "email" => "mahin@student.aiub.edu",  "joined" => "2026-09-14", "status" => "Suspended"],
-        ["id" => 7, "name" => "Farhana Akter",    "role" => "Teacher", "uid" => "T-1107",     "email" => "farhana@aiub.edu",        "joined" => "2026-11-11", "status" => "Active"],
-    ];
-    $_SESSION["cb_listings"] = [
-        ["id" => 101, "title" => "Data Structures (Cormen) 3rd Ed.",  "course" => "CSE 2103", "seller" => "Tanvir Ahmed",    "price" => 650,  "type" => "Textbook",        "status" => "Pending"],
-        ["id" => 102, "title" => "EEE Semester 5 Full Bundle",        "course" => "EEE 3101", "seller" => "Sadia Rahman",    "price" => 2400, "type" => "Semester Bundle", "status" => "Pending"],
-        ["id" => 103, "title" => "Scientific Calculator fx-991ES",    "course" => "MAT 1102", "seller" => "Rafiul Islam",    "price" => 900,  "type" => "Lab Instrument",  "status" => "Approved"],
-        ["id" => 104, "title" => "Compiler Design Handwritten Notes", "course" => "CSE 4105", "seller" => "Mahin Chowdhury", "price" => 150,  "type" => "Lecture Notes",   "status" => "Flagged"],
-        ["id" => 105, "title" => "Physics Lab Kit (used)",            "course" => "PHY 1101", "seller" => "Nusrat Jahan",    "price" => 1200, "type" => "Lab Instrument",  "status" => "Approved"],
-    ];
-    $_SESSION["cb_reports"] = [
-        ["id" => 501, "subject" => "Seller did not show up at meetup", "reporter" => "Rafiul Islam", "against" => "Mahin Chowdhury", "date" => "2026-12-08", "priority" => "High",   "status" => "Open"],
-        ["id" => 502, "subject" => "Notes are photocopied, not original", "reporter" => "Tanvir Ahmed", "against" => "Mahin Chowdhury", "date" => "2026-12-09", "priority" => "Medium", "status" => "Open"],
-        ["id" => 503, "subject" => "Wrong edition delivered",          "reporter" => "Farhana Akter","against" => "Tanvir Ahmed",    "date" => "2026-11-30", "priority" => "Low",    "status" => "Resolved"],
-    ];
-    $_SESSION["cb_admin_seeded"] = true;
-}
-
-$users    = &$_SESSION["cb_users"];
-$listings = &$_SESSION["cb_listings"];
-$reports  = &$_SESSION["cb_reports"];
-
-// Logged-in admin (set by admin_login.php)
-$admin_name = $_SESSION["admin_name"];
-$admin_role = $_SESSION["admin_role"];
-
-// ---------- 2. Current tab (limited by admin role) ----------
-$all_tabs = ["overview" => "Overview", "users" => "User Management", "listings" => "Listing Moderation", "reports" => "Reports & Disputes"];
-$allowed_tabs = isset($ROLE_TABS[$admin_role]) ? $ROLE_TABS[$admin_role] : ["overview"];
-$tabs = [];
-foreach ($all_tabs as $key => $label) {
-    if (in_array($key, $allowed_tabs)) {
-        $tabs[$key] = $label;
-    }
-}
-$tab = isset($_GET["tab"]) ? trim($_GET["tab"]) : "overview";
-$access_denied = false;
-if (!array_key_exists($tab, $all_tabs)) {
-    $tab = "overview";
-} elseif (!array_key_exists($tab, $tabs)) {
-    $access_denied = true;
-    $tab = "overview";
-}
-
-// ---------- 3. Handle actions (server-side validation) ----------
-$errors = [];
-$success_msg = "";
-if ($access_denied) {
-    $errors[] = "Your role (" . $admin_role . ") cannot open that section.";
-}
-
-if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    $entity = isset($_POST["entity"]) ? trim($_POST["entity"]) : "";
-    $action = isset($_POST["action"]) ? trim($_POST["action"]) : "";
-    $id     = isset($_POST["id"]) ? trim($_POST["id"]) : "";
-
-    $allowed = [
-        "user"    => ["approve" => "Active", "reject" => "Rejected", "suspend" => "Suspended", "activate" => "Active"],
-        "listing" => ["approve" => "Approved", "remove" => "Removed", "flag" => "Flagged"],
-        "report"  => ["resolve" => "Resolved", "dismiss" => "Dismissed", "reopen" => "Open"],
-    ];
-
-    $entity_tab = ["user" => "users", "listing" => "listings", "report" => "reports"];
-
-    if (!isset($allowed[$entity])) {
-        $errors[] = "Invalid item type.";
-    } elseif (!in_array($entity_tab[$entity], $allowed_tabs)) {
-        $errors[] = "Your role (" . $admin_role . ") is not allowed to do this.";
-    } elseif (!isset($allowed[$entity][$action])) {
-        $errors[] = "Invalid action selected.";
-    } elseif ($id === "" || !is_numeric($id)) {
-        $errors[] = "Invalid item ID.";
-    } else {
-        $new_status = $allowed[$entity][$action];
-        $list_name = ["user" => "users", "listing" => "listings", "report" => "reports"][$entity];
-        $found = false;
-        foreach ($$list_name as $i => $row) {
-            if ($row["id"] == $id) {
-                $found = true;
-                ${$list_name}[$i]["status"] = $new_status;
-                $label = isset($row["name"]) ? $row["name"] : (isset($row["title"]) ? $row["title"] : $row["subject"]);
-                $success_msg = ucfirst($entity) . " \"" . $label . "\" is now " . $new_status . ".";
-                break;
-            }
-        }
-        if (!$found) {
-            $errors[] = "Item #" . $id . " was not found.";
-        }
-    }
-}
-
-// ---------- 4. Filters for tables (GET search) ----------
-$search = isset($_GET["q"]) ? trim($_GET["q"]) : "";
-$status_filter = isset($_GET["status"]) ? trim($_GET["status"]) : "";
-
-function cb_filter($rows, $search, $status, $fields)
-{
-    $out = [];
-    foreach ($rows as $r) {
-        if ($status !== "" && $r["status"] !== $status) {
-            continue;
-        }
-        if ($search !== "") {
-            $hit = false;
-            foreach ($fields as $f) {
-                if (stripos((string) $r[$f], $search) !== false) {
-                    $hit = true;
-                    break;
-                }
-            }
-            if (!$hit) {
-                continue;
-            }
-        }
-        $out[] = $r;
-    }
-    return $out;
-}
-
-function cb_count($rows, $key, $value)
-{
-    $n = 0;
-    foreach ($rows as $r) {
-        if ($r[$key] === $value) {
-            $n++;
-        }
-    }
-    return $n;
-}
-
-function cb_badge($status)
-{
-    $cls = strtolower(str_replace(" ", "-", $status));
-    return '<span class="status-badge status-' . htmlspecialchars($cls) . '">' . htmlspecialchars($status) . '</span>';
-}
-
-// Small reusable action button (POST form)
-function cb_action($entity, $id, $action, $label, $class, $tab)
-{
-    return '<form method="post" action="admin_dashboard.php?tab=' . htmlspecialchars($tab) . '" class="inline-form">'
-        . '<input type="hidden" name="entity" value="' . htmlspecialchars($entity) . '">'
-        . '<input type="hidden" name="id" value="' . htmlspecialchars($id) . '">'
-        . '<input type="hidden" name="action" value="' . htmlspecialchars($action) . '">'
-        . '<input type="submit" value="' . htmlspecialchars($label) . '" class="btn-mini ' . htmlspecialchars($class) . '">'
-        . '</form>';
-}
-
-// ---------- 5. Stats ----------
-$total_users      = count($users);
-$pending_users    = cb_count($users, "status", "Pending");
-$active_listings  = cb_count($listings, "status", "Approved");
-$pending_listings = cb_count($listings, "status", "Pending") + cb_count($listings, "status", "Flagged");
-$open_reports     = cb_count($reports, "status", "Open");
-
-$role_counts = [
-    "Student" => cb_count($users, "role", "Student"),
-    "Teacher" => cb_count($users, "role", "Teacher"),
-    "Alumni"  => cb_count($users, "role", "Alumni"),
-];
-$max_role = max(1, max($role_counts));
-?>
+<?php include "../control/admin_dashboard_control.php"; ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>CampusBazar — Admin Dashboard</title>
-  <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/navbar.css">
-  <link rel="stylesheet" href="css/forms.css">
-  <link rel="stylesheet" href="css/admin/admin.css">
-  <link rel="stylesheet" href="css/admin/dashboard.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/navbar.css">
+  <link rel="stylesheet" href="../css/forms.css">
+  <link rel="stylesheet" href="../css/admin/admin.css">
+  <link rel="stylesheet" href="../css/admin/dashboard.css">
 </head>
 <body>
 
   <!-- Navigation Header -->
   <header class="main-header">
     <div class="navbar-container">
-      <a href="index.php" class="brand-logo">
+      <a href="../index.php" class="brand-logo">
         <div class="brand-icon">CB</div>
         <div class="brand-text">
           <div class="brand-title">Campus<span>Bazar</span></div>
@@ -204,14 +26,14 @@ $max_role = max(1, max($role_counts));
 
       <nav>
         <ul class="nav-menu">
-          <li class="nav-item"><a href="index.php" class="nav-link">Home</a></li>
+          <li class="nav-item"><a href="../index.php" class="nav-link">Home</a></li>
           <li class="nav-item"><a href="admin_dashboard.php" class="nav-link active">Admin Dashboard</a></li>
         </ul>
       </nav>
 
       <div class="nav-actions">
         <span class="admin-who"><?php echo htmlspecialchars($admin_name); ?> <span class="admin-badge"><?php echo htmlspecialchars($admin_role); ?></span></span>
-        <a href="admin_logout.php" class="btn btn-outline">Logout</a>
+        <a href="../control/admin_logout_control.php" class="btn btn-outline">Logout</a>
       </div>
     </div>
   </header>
