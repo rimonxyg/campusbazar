@@ -2,13 +2,13 @@
 
 **Owner:** M. Hasibul Khan ([@ehacker76](https://github.com/ehacker76))
 **Branch:** `feature/hasib-admin` (never pushed to `main`; merge only after approval)
-**Last updated:** 2026-12-12 (Phase 2.5: restructured in the teacher's view / control / model style)
+**Last updated:** 2026-12-13 (Phase 3: admin database, My Account (read + update), Add Admin)
 
 ---
 
-## Overall completion: ~60%
+## Overall completion: ~75%
 
-Rough estimate based on the phase list below (Phases 0–2 of 5 done). The dashboard works with demo data only; nothing is saved to a database yet.
+Rough estimate based on the phase list below. Admin accounts now live in MySQL (login, My Account update, Add Admin). The dashboard's users / listings / reports are still demo data because the team has not created those tables yet.
 
 | Phase | Description | Status |
 |---|---|---|
@@ -16,8 +16,8 @@ Rough estimate based on the phase list below (Phases 0–2 of 5 done). The dashb
 | 1 | Admin dashboard UI + actions with demo data (session) | ✅ Done & tested |
 | 2 | Admin login + session protection + role-based access (separate admin login, shared `login.php` not touched) | ✅ Done & tested |
 | 2.5 | Restructure admin files into `view/`, `control/`, `model/`, `js/` (teacher's style) + JS validation + mysqli model class (not used yet) | ✅ Done & tested |
-| 3 | MySQL database: users, listings, reports tables + connect dashboard | ⏳ Pending (waiting for team DB decision) |
-| 4 | Save admin registration to DB (hashed password) | ⏳ Pending |
+| 3 | Admin table in MySQL + DB login + My Account (Read + Update, photo upload) + Add Admin (hashed password), following the teacher's Dec 12 update | ✅ Done & tested |
+| 4 | Dashboard users / listings / reports from the team's MySQL tables | ⏳ Pending (needs the team's tables) |
 | 5 | Final polish, link dashboard from navbar/login, README update | ⏳ Pending |
 
 ---
@@ -51,13 +51,23 @@ Rough estimate based on the phase list below (Phases 0–2 of 5 done). The dashb
 - `model/admin_db.php`: `AdminDB` class with `openConn()` (`new mysqli("localhost","root","","campusbazar")`), methods taking `$conn, $table`, `closeConn()`. **Not used yet**: the dashboard still runs on session demo data until the team database exists
 - Old root files (`admin_dashboard.php`, `admin_login.php`, `admin_logout.php`, `admin_auth.php`) removed; teammates' files not moved or changed
 
+### Phase 3 (database, teacher's "session + Update operation" update)
+- `campusbazar_admin.sql`: creates database `campusbazar` and table `admin` (3 demo admins, passwords hashed). Import it in phpMyAdmin
+- `model/admin_db.php` (`AdminDB`): `openConn()`, `insertAdmin()`, `getAdminByLogin()`, `getAdminById()`, `isTaken()`, `updateAdminById()`, `closeConn()`, all with prepared statements
+- Login now checks the `admin` table with `password_verify()`; logout uses `session_destroy()` like the teacher's example
+- `view/admin_account.php` + `control/admin_account_control.php`: **My Account**. Reads the logged-in admin from the DB, shows the data in the form, Update saves name / email / phone / profile photo (`$_FILES["myfile"]`, JPG/PNG/GIF/WEBP, max 2 MB, real-image check, saved in `uploads/admins/`)
+- `view/admin_register.php` + `control/admin_register_control.php`: **Add Admin** (Super Admin only). Validates every field, blocks duplicate Admin ID / email, saves with `password_hash()`
+- `view/admin_header.php`: shared header with Dashboard / My Account / Add Admin links
+- `js/admin_account.js`, `js/admin_register.js`: `myVal()` client-side validation
+- `uploads/admins/.gitignore` so uploaded photos are not committed (as the teacher's README advises)
+
 ## 🔨 Currently working on
-- Nothing in progress. Waiting for HASIB's review of Phase 2.5.
+- Nothing in progress. Waiting for HASIB's review of Phase 3.
 
 ## ⏳ Pending tasks
 - Later (needs team agreement): send Admin role from the shared `login.php` to `admin_login.php`
-- Phase 3: MySQL tables + switch controls from `model/admin_demo_data.php` to `model/admin_db.php` (needs agreement with team so every module uses the same DB)
-- Phase 4: store admin registrations in DB with `password_hash()`
+- Phase 4: read dashboard users / listings / reports from the team's MySQL tables (needs the team's tables and names)
+- Later (needs team agreement): the shared `admin.php` registration form could save into the same `admin` table
 - Phase 5: add "Admin Dashboard" link in the navbar/footer, update README
 
 ---
@@ -65,6 +75,31 @@ Rough estimate based on the phase list below (Phases 0–2 of 5 done). The dashb
 ## 📄 Admin module files (current layout)
 | File | Purpose |
 |---|---|
+| `campusbazar_admin.sql` | Database `campusbazar` + `admin` table + 3 demo admins |
+| `view/admin_login.php` | Admin login page |
+| `view/admin_dashboard.php` | Admin dashboard (4 sections, actions, filters) |
+| `view/admin_account.php` | My Account (Read + Update, photo upload) |
+| `view/admin_register.php` | Add Admin (Super Admin only) |
+| `view/admin_header.php` | Shared header for logged-in admin pages |
+| `control/admin_auth.php` | Session start, role permissions, `requireAdmin()` |
+| `control/admin_login_control.php` | Login validation + DB login |
+| `control/admin_dashboard_control.php` | Role-based sections, admin actions, filters, stats |
+| `control/admin_account_control.php` | My Account read/update + photo upload |
+| `control/admin_register_control.php` | Add Admin validation + insert |
+| `control/admin_logout_control.php` | Logout (`session_destroy()`) |
+| `model/admin_db.php` | `AdminDB` mysqli class (prepared statements) |
+| `model/admin_demo_data.php` | Demo users / listings / reports for the dashboard (session) |
+| `js/admin_login.js`, `js/admin_account.js`, `js/admin_register.js` | `myVal()` client-side validation |
+| `css/admin/dashboard.css` | Dashboard + My Account styles |
+| `uploads/admins/.gitignore` | Keeps uploaded photos out of Git |
+| `ADMIN_PROGRESS.md` | This tracker |
+
+## ✏️ Modified / removed files
+- Phase 3 changed my own files only: `control/admin_auth.php`, `control/admin_login_control.php`, `control/admin_logout_control.php`, `control/admin_dashboard_control.php`, `model/admin_db.php`, `model/admin_demo_data.php` (demo admins removed, now in DB), `view/admin_dashboard.php` (shared header), `css/admin/dashboard.css`
+- Phase 2.5 removed the old root admin files (all were mine)
+- No teammate's file was moved or changed (`login.php`, `admin.php`, `index.php` etc. untouched)
+
+---|---|
 | `view/admin_login.php` | Admin login page |
 | `view/admin_dashboard.php` | Admin dashboard (4 sections, actions, filters) |
 | `control/admin_auth.php` | Session start, login check (`requireAdmin()`) |
@@ -142,6 +177,26 @@ Tested on PHP 8.3.6 built-in server with curl (cookie jar) and headless Chromium
 | Phase 2.5 on your PC (XAMPP PHP) | ✅ Pass (XAMPP PHP 8.0.30, php -S) |
 | XAMPP Apache (htdocs) | ❌ Not tested yet |
 
+## 🧪 Testing results (Phase 3, database)
+Tested on PHP 8.3.6 + MariaDB 10.11 (same as XAMPP's MariaDB), with curl and headless Chromium. `campusbazar_admin.sql` imported twice without errors.
+
+| Test | Result |
+|---|---|
+| DB login: wrong password rejected, `' OR '1'='1` rejected, login by email works | ✅ Pass |
+| My Account shows the admin's data from the DB | ✅ Pass |
+| Update validation (name, email, phone), duplicate email blocked | ✅ Pass |
+| Update saves to the DB, success message, header name updates | ✅ Pass |
+| Photo upload saved and shown; `.php` file and fake image rejected | ✅ Pass |
+| Add Admin: 7 field errors, duplicate Admin ID + email blocked | ✅ Pass |
+| New admin saved with `$2y$` hash and can log in | ✅ Pass |
+| Order Manager has no Add Admin link and is blocked from the page | ✅ Pass |
+| Logout with `session_destroy()`; My Account locked afterwards | ✅ Pass |
+| Dashboard actions + role limits still work | ✅ Pass |
+| JS `myVal()` on Add Admin and My Account blocks bad input (no request sent) | ✅ Pass |
+| PHP warnings/notices | ✅ None |
+| Total | 28/28 automated checks + browser JS checks |
+| Phase 3 on your PC (XAMPP PHP + MySQL) | ❌ Not tested yet |
+
 ## 👤 Demo admin accounts (test data only)
 | Admin ID | Email | Role | Password |
 |---|---|---|---|
@@ -150,9 +205,9 @@ Tested on PHP 8.3.6 built-in server with curl (cookie jar) and headless Chromium
 | ADM-2026-03 | orders@campusbazar.test | Order Manager | Admin@123 |
 
 ## 🐞 Known bugs and blockers
-- **Demo data only:** changes are kept in the PHP session and disappear when the browser session ends. No database exists in the project yet.
-- **Blocker for Phase 3:** the team has not decided on a database / table structure.
-- Demo accounts only: `admin.php` registration does not create a login account yet (needs DB, Phase 4).
+- **Needs MySQL running:** start MySQL in XAMPP and import `campusbazar_admin.sql`, otherwise the admin login shows a connection error.
+- **Dashboard lists are still demo data:** users / listings / reports are kept in the PHP session until the team creates those tables.
+- The shared `admin.php` form still does not save to the DB (teammate's file, left untouched). New admins are added from **Add Admin** inside the dashboard.
 - Shared `login.php` does not send admins to `admin_login.php` yet (left untouched on purpose).
 
 ---
@@ -161,29 +216,22 @@ Tested on PHP 8.3.6 built-in server with curl (cookie jar) and headless Chromium
 | Item | Value |
 |---|---|
 | Latest Git commit | `b14d865` |
-| GitHub push status | Phases 1–2 ✅ pushed; Phase 2.5 see commit log |
+| GitHub push status | Phases 1–2.5 ✅ pushed; Phase 3 see commit log |
 | Branch URL | https://github.com/rimonxyg/campusbazar/tree/feature/hasib-admin |
 | Pull Request URL | Not opened yet (will open only when HASIB approves) |
 
 ## 👀 How to preview
 1. `git fetch origin && git checkout feature/hasib-admin`
-2. **PHP built-in server:** in the project folder run `C:\xampp\php\php.exe -S localhost:8000`
+2. Start **MySQL** in the XAMPP Control Panel, open phpMyAdmin → Import → `campusbazar_admin.sql`
+3. **PHP built-in server:** in the project folder run `C:\xampp\php\php.exe -S localhost:8000`
    **or XAMPP Apache:** put the folder in `C:\xampp\htdocs\campusbazar` and start Apache
 
 | Page | PHP server URL | XAMPP Apache URL |
 |---|---|---|
 | Admin Login | http://localhost:8000/view/admin_login.php | http://localhost/campusbazar/view/admin_login.php |
 | Admin Dashboard | http://localhost:8000/view/admin_dashboard.php | http://localhost/campusbazar/view/admin_dashboard.php |
-| Users tab | http://localhost:8000/view/admin_dashboard.php?tab=users | http://localhost/campusbazar/view/admin_dashboard.php?tab=users |
-| Listings tab | http://localhost:8000/view/admin_dashboard.php?tab=listings | http://localhost/campusbazar/view/admin_dashboard.php?tab=listings |
-| Reports tab | http://localhost:8000/view/admin_dashboard.php?tab=reports | http://localhost/campusbazar/view/admin_dashboard.php?tab=reports |
-
----|---|---|
-| Admin Login | http://localhost/campusbazar/admin_login.php | http://localhost:8000/admin_login.php |
-| Admin Dashboard | http://localhost/campusbazar/admin_dashboard.php | http://localhost:8000/admin_dashboard.php |
-| Users tab | http://localhost/campusbazar/admin_dashboard.php?tab=users | http://localhost:8000/admin_dashboard.php?tab=users |
-| Listings tab | http://localhost/campusbazar/admin_dashboard.php?tab=listings | http://localhost:8000/admin_dashboard.php?tab=listings |
-| Reports tab | http://localhost/campusbazar/admin_dashboard.php?tab=reports | http://localhost:8000/admin_dashboard.php?tab=reports |
+| My Account | http://localhost:8000/view/admin_account.php | http://localhost/campusbazar/view/admin_account.php |
+| Add Admin | http://localhost:8000/view/admin_register.php | http://localhost/campusbazar/view/admin_register.php |
 
 ---
 
@@ -193,3 +241,4 @@ Tested on PHP 8.3.6 built-in server with curl (cookie jar) and headless Chromium
 | 1 | `09d2116` Add admin dashboard with user, listing and report moderation (demo data) | ✅ Pushed |
 | 2 | `ff11bfd` Add admin login, logout and role-based access to admin dashboard | ✅ Pushed |
 | 2.5 | `b14d865` Restructure admin module into view/control/model folders (teacher's style) | ✅ Pushed |
+| 3 | (filled in after push) | ⏳ Not pushed yet (waiting for HASIB's OK) |

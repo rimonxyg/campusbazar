@@ -43,17 +43,23 @@ if (isset($_POST["submit"])) {
         $hasError = true;
     }
 
-    // Check credentials
+    // Check credentials in the database
     if (!$hasError) {
-        $admin = findAdmin($loginId);
-        if ($admin === null || !password_verify($password, $DEMO_PASSWORD_HASH)) {
+        $mydb = new AdminDB();
+        $conobj = $mydb->openConn();
+        $result = $mydb->getAdminByLogin($conobj, "admin", $loginId);
+        $row = ($result->num_rows == 1) ? $result->fetch_assoc() : null;
+        $mydb->closeConn($conobj);
+
+        if ($row === null || !password_verify($password, $row["password"])) {
             $loginError = "Invalid Admin ID/email or password.";
             $hasError = true;
         } else {
             session_regenerate_id(true);
-            $_SESSION["admin_id"] = $admin[0];
-            $_SESSION["admin_name"] = $admin[1]["name"];
-            $_SESSION["admin_role"] = $admin[1]["role"];
+            $_SESSION["admin_db_id"] = $row["id"];
+            $_SESSION["admin_id"] = $row["admin_id"];
+            $_SESSION["admin_name"] = $row["name"];
+            $_SESSION["admin_role"] = $row["role"];
             header("Location: ../view/admin_dashboard.php");
             exit;
         }

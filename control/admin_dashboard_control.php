@@ -39,6 +39,9 @@ if (!array_key_exists($tab, $all_tabs)) {
 // ---------- 3. Handle actions (server-side validation) ----------
 $errors = [];
 $success_msg = "";
+if (isset($_GET["denied"])) {
+    $errors[] = "Only a Super Admin can add new admins.";
+}
 if ($access_denied) {
     $errors[] = "Your role (" . $admin_role . ") cannot open that section.";
 }

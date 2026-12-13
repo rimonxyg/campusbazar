@@ -1,9 +1,8 @@
 <?php
 // ============================================================
 // CampusBazar — Admin database model (mysqli)
-// NOT USED YET: the team has not created the database.
-// When the DB is ready, the controls will call these methods
-// instead of the demo functions in admin_demo_data.php.
+// Database: campusbazar (import campusbazar_admin.sql first)
+// All queries use prepared statements (safe from SQL injection).
 // ============================================================
 class AdminDB
 {
@@ -16,7 +15,15 @@ class AdminDB
         return $conn;
     }
 
-    // Find an admin by Admin ID or email
+    // Add a new admin (password must already be hashed)
+    function insertAdmin($conn, $table, $adminId, $name, $email, $phone, $role, $password)
+    {
+        $stmt = $conn->prepare("INSERT INTO $table (admin_id, name, email, phone, role, password) VALUES (?, ?, ?, ?, ?, ?)");
+        $stmt->bind_param("ssssss", $adminId, $name, $email, $phone, $role, $password);
+        return $stmt->execute();
+    }
+
+    // Find an admin by Admin ID or email (used for login)
     function getAdminByLogin($conn, $table, $loginId)
     {
         $stmt = $conn->prepare("SELECT * FROM $table WHERE admin_id = ? OR email = ?");
@@ -25,17 +32,29 @@ class AdminDB
         return $stmt->get_result();
     }
 
-    // Get every row of a table (users, listings, reports)
-    function getAll($conn, $table)
+    // Get one admin by database id (used for My Account)
+    function getAdminById($conn, $table, $id)
     {
-        return $conn->query("SELECT * FROM $table");
+        $stmt = $conn->prepare("SELECT * FROM $table WHERE id = ?");
+        $stmt->bind_param("i", $id);
+        $stmt->execute();
+        return $stmt->get_result();
     }
 
-    // Change the status of one row
-    function updateStatus($conn, $table, $id, $status)
+    // Is this Admin ID or email already used by another admin?
+    function isTaken($conn, $table, $column, $value, $exceptId)
     {
-        $stmt = $conn->prepare("UPDATE $table SET status = ? WHERE id = ?");
-        $stmt->bind_param("si", $status, $id);
+        $stmt = $conn->prepare("SELECT id FROM $table WHERE $column = ? AND id <> ?");
+        $stmt->bind_param("si", $value, $exceptId);
+        $stmt->execute();
+        return $stmt->get_result()->num_rows > 0;
+    }
+
+    // Update an admin's own account details
+    function updateAdminById($conn, $table, $name, $email, $phone, $filename, $id)
+    {
+        $stmt = $conn->prepare("UPDATE $table SET name = ?, email = ?, phone = ?, filename = ? WHERE id = ?");
+        $stmt->bind_param("ssssi", $name, $email, $phone, $filename, $id);
         return $stmt->execute();
     }
 

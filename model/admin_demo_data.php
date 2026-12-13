@@ -1,37 +1,11 @@
 <?php
 // ============================================================
-// CampusBazar — Admin demo data (model)
-// Used until the team database is ready. Data is kept in
-// $_SESSION so admin actions persist while testing.
-// Later: replace these functions with AdminDB (admin_db.php) calls.
+// CampusBazar — Dashboard demo data (model)
+// Demo users, listings and reports for the dashboard, kept in
+// $_SESSION so admin actions persist while testing. These move to
+// the database once the team creates the users/listings/reports
+// tables. (Admin accounts are already in the database: admin_db.php)
 // ============================================================
-
-// Demo admin accounts. Password for all: Admin@123 (stored only as a hash)
-$DEMO_ADMINS = [
-    "ADM-2026-01" => ["name" => "M. Hasibul Khan",   "email" => "admin@campusbazar.test",    "role" => "Super Admin"],
-    "ADM-2026-02" => ["name" => "Listing Moderator", "email" => "listings@campusbazar.test", "role" => "Product Manager"],
-    "ADM-2026-03" => ["name" => "Dispute Manager",   "email" => "orders@campusbazar.test",   "role" => "Order Manager"],
-];
-$DEMO_PASSWORD_HASH = '$2y$10$mmAjA8iL021h3MZFHktVVutt8eW7UbiM9kWhvTxiaJInK6havB5dG';
-
-// Which dashboard sections each admin role may open
-$ROLE_TABS = [
-    "Super Admin"     => ["overview", "users", "listings", "reports"],
-    "Product Manager" => ["overview", "listings"],
-    "Order Manager"   => ["overview", "reports"],
-];
-
-// Find an admin by Admin ID or email. Returns [id, data] or null.
-function findAdmin($loginId)
-{
-    global $DEMO_ADMINS;
-    foreach ($DEMO_ADMINS as $id => $admin) {
-        if (strcasecmp($id, $loginId) === 0 || strcasecmp($admin["email"], $loginId) === 0) {
-            return [$id, $admin];
-        }
-    }
-    return null;
-}
 
 // Fill the session with demo users, listings and reports (once, or on reset)
 function seedDemoData($reset)

@@ -1,9 +1,8 @@
 <?php
-// CampusBazar — Admin logout control: clear admin session and go back to login
-require_once __DIR__ . "/admin_auth.php";
+// CampusBazar — Admin logout control: end the session and go back to login
+session_start();
 
-unset($_SESSION["admin_id"], $_SESSION["admin_name"], $_SESSION["admin_role"]);
-session_regenerate_id(true);
-
-header("Location: ../view/admin_login.php?logout=1");
-exit;
+if (session_destroy()) {
+    header("Location: ../view/admin_login.php?logout=1");
+    exit;
+}
