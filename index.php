@@ -1,5 +1,7 @@
 <?php
 $page_title = 'Home';
+$css_path = 'css/';
+$php_path = 'html/';
 require_once __DIR__ . '/header.php';
 
 // Fetch active listings with seller, category, university
