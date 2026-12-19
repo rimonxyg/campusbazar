@@ -1,8 +1,9 @@
 <?php
 $page_title = 'Home';
-$css_path = 'css/';
-$php_path = 'html/';
-require_once __DIR__ . '/header.php';
+$css_path = '/css/';
+$html_path = '/html/';
+$index_path = '/';
+require_once __DIR__ . '/html/header.php';
 
 // Fetch active listings with seller, category, university
 $listings = db_fetch_all("
@@ -118,4 +119,4 @@ if ($search !== '') {
         </div>
     <?php endif; ?>
 </section>
-<?php require_once __DIR__ . '/footer.php'; ?>
+<?php require_once __DIR__ . 'html/footer.php'; ?>

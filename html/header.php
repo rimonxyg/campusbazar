@@ -18,9 +18,9 @@ $user = current_user();
 <body>
 <header class="navbar">
     <div class="container nav-container">
-        <a href="<?php echo h($html_path); ?>index.php" class="logo">CampusBazar</a>
+        <a href="<?php echo h($index_path); ?>index.php" class="logo">CampusBazar</a>
         <nav class="nav-links">
-            <a href="<?php echo h($html_path); ?>index.php">Home</a>
+            <a href="<?php echo h($index_path); ?>index.php">Home</a>
             <?php if ($user): ?>
                 <?php if ($user['role'] === 'admin'): ?>
                     <a href="<?php echo h($html_path); ?>admin.php">Admin Portal</a>

@@ -1,5 +1,7 @@
 <?php
 $page_title = 'Student Registration';
+$css_path = '../css/'
+$html_path = ''
 require_once __DIR__ . '/header.php';
 
 $errors = [];
