@@ -2,7 +2,7 @@
 require_once __DIR__ . '/db_connect.php';
 
 if (is_logged_in()) {
-    redirect('index.php');
+    redirect('../index.php');
 }
 
 $errors = [];
