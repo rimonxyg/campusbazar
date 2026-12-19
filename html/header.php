@@ -11,6 +11,7 @@ $user = current_user();
     <title><?php echo isset($page_title) ? h($page_title) . ' - CampusBazar' : 'CampusBazar'; ?></title>
     <link rel="stylesheet" href="<?php echo h($css_path); ?>base.css">
     <link rel="stylesheet" href="<?php echo h($css_path); ?>navbar.css">
+    <link rel="stylesheet" href="<?php echo h($css_path); ?>forms.css">
     <?php if (!empty($page_css)): foreach ($page_css as $css): ?>
         <link rel="stylesheet" href="<?php echo h($css); ?>">
     <?php endforeach; endif; ?>

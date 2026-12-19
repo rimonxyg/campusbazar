@@ -105,7 +105,7 @@ require_once __DIR__ . '/html/header.php';
 <section class="listings">
     <h2><?php echo $category_slug ? 'Listings in ' . h($category_slug) : 'Latest Listings'; ?></h2>
     <?php if (empty($listings)): ?>
-        <p>No listings yet. <a href="login.php">Log in</a> to post the first one!</p>
+        <p>No listings yet. <a href="<?php echo h($html_path) ?>login.php">Log in</a> to post the first one!</p>
     <?php else: ?>
         <div class="listing-grid">
         <?php foreach ($listings as $l): ?>
