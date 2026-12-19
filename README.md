@@ -105,6 +105,15 @@ CampusBazar/
    ```
 4. Open `http://localhost:8000` in your web browser.
 
+5. Write the initial query in mysql to set up the whole database:
+    ```sql
+    mysql -u root -p campusbazar < script_without_drop_create_use.sql
+    ```
+    Or to run a raw query from the command line (sample query):
+    ```sql
+    mysql -u root -p -e "CREATE DATABASE IF NOT EXISTS campusbazar CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+    ```
+
 ---
 
 ## 🎓 Academic Context

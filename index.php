@@ -16,7 +16,7 @@
       <span>🎓 Dedicated Hyper-Local Marketplace for University Students in Bangladesh</span>
       <div>
         <span>Meetup Spot: AIUB Campus Cafeteria &amp; Building D</span>
-        <a href="login.php">Sign In</a>
+        <a href="html/login.php">Sign In</a>
       </div>
     </div>
   </div>
@@ -36,16 +36,16 @@
           <li class="nav-item"><a href="index.php" class="nav-link active">Home</a></li>
           <li class="nav-item"><a href="#categories" class="nav-link">Categories</a></li>
           <li class="nav-item"><a href="#bundles" class="nav-link">Semester Bundles</a></li>
-          <li class="nav-item"><a href="student_registration.php" class="nav-link">Student Portal</a></li>
-          <li class="nav-item"><a href="alumni_registration.php" class="nav-link">Alumni Portal</a></li>
-          <li class="nav-item"><a href="teacher.php" class="nav-link">Faculty Portal</a></li>
+          <li class="nav-item"><a href="html/student_registration.php" class="nav-link">Student Portal</a></li>
+          <li class="nav-item"><a href="html/alumni_registration.php" class="nav-link">Alumni Portal</a></li>
+          <li class="nav-item"><a href="html/teacher.php" class="nav-link">Faculty Portal</a></li>
         </ul>
       </nav>
 
       <!-- Navigation Action Buttons -->
       <div class="nav-actions">
-        <a href="login.php" class="btn btn-outline">Log In</a>
-        <a href="alumni_registration.php" class="btn btn-primary">Join Community</a>
+        <a href="html/login.php" class="btn btn-outline">Log In</a>
+        <a href="html/alumni_registration.php" class="btn btn-primary">Join Community</a>
       </div>
     </div>
   </header>
@@ -58,7 +58,7 @@
         <h1 class="hero-title">Buy, Sell &amp; Pass Down <br><span>University Gear</span> to Juniors</h1>
         <p class="hero-subtitle">Find used textbooks by course code, complete semester bundles, lab kits, and room essentials directly from seniors at your university.</p>
         
-                <form class="hero-search-wrapper" action="login.php" method="get">
+                <form class="hero-search-wrapper" action="html/login.php" method="get">
           <input type="text" class="hero-search-input" placeholder="Search by Course Code (e.g. CSE 3101, EEE 2103) or Book Title..." required>
           <button type="submit" class="hero-search-btn">Find Listings</button>
         </form>
@@ -176,7 +176,7 @@
                   <span class="product-price">৳1,450</span>
                   <span class="product-original-price">৳3,200</span>
                 </div>
-                <a href="login.php" class="btn btn-primary">View Bundle</a>
+                <a href="html/login.php" class="btn btn-primary">View Bundle</a>
               </div>
             </div>
           </article>
@@ -193,7 +193,7 @@
                   <span class="product-price">৳420</span>
                   <span class="product-original-price">৳850</span>
                 </div>
-                <a href="login.php" class="btn btn-primary">Request</a>
+                <a href="html/login.php" class="btn btn-primary">Request</a>
               </div>
             </div>
           </article>
@@ -210,7 +210,7 @@
                   <span class="product-price">৳750</span>
                   <span class="product-original-price">৳1,500</span>
                 </div>
-                <a href="login.php" class="btn btn-primary">Request</a>
+                <a href="html/login.php" class="btn btn-primary">Request</a>
               </div>
             </div>
           </article>
@@ -227,7 +227,7 @@
                   <span class="product-price">৳1,100</span>
                   <span class="product-original-price">৳2,100</span>
                 </div>
-                <a href="login.php" class="btn btn-primary">Request</a>
+                <a href="html/login.php" class="btn btn-primary">Request</a>
               </div>
             </div>
           </article>
@@ -240,8 +240,8 @@
         <h2>Graduating or Finished Your Semester?</h2>
         <p>Don't let your textbooks, lab kits, and slides collect dust in your room. Pass them on to juniors and earn cash or donate to help campus peers.</p>
         <div>
-          <a href="login.php" class="btn btn-accent">Post a Listing Now</a>
-          <a href="alumni_registration.php" class="btn btn-outline" style="color: #ffffff; border-color: #ffffff; margin-left: 0.5rem;">Register as Alumni</a>
+          <a href="html/login.php" class="btn btn-accent">Post a Listing Now</a>
+          <a href="html/alumni_registration.php" class="btn btn-outline" style="color: #ffffff; border-color: #ffffff; margin-left: 0.5rem;">Register as Alumni</a>
         </div>
       </div>
     </section>
@@ -259,11 +259,11 @@
         <div class="footer-col">
           <h4>Registration Portals</h4>
           <ul class="footer-links">
-            <li><a href="login.php">Unified Login</a></li>
-            <li><a href="student_registration.php">Student Registration</a></li>
-            <li><a href="alumni_registration.php">Alumni Registration</a></li>
-            <li><a href="teacher.php">Faculty Registration</a></li>
-            <li><a href="admin.php">Admin Portal</a></li>
+            <li><a href="html/login.php">Unified Login</a></li>
+            <li><a href="html/student_registration.php">Student Registration</a></li>
+            <li><a href="html/alumni_registration.php">Alumni Registration</a></li>
+            <li><a href="html/teacher.php">Faculty Registration</a></li>
+            <li><a href="html/admin.php">Admin Portal</a></li>
           </ul>
         </div>
         <div class="footer-col">

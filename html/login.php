@@ -39,16 +39,16 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>CampusBazar — Unified Login</title>
-  <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/navbar.css">
-  <link rel="stylesheet" href="css/forms.css">
-  <link rel="stylesheet" href="css/auth/login.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/navbar.css">
+  <link rel="stylesheet" href="../css/forms.css">
+  <link rel="stylesheet" href="../css/auth/login.css">
 </head>
 <body>
 
   <header class="main-header">
     <div class="navbar-container">
-      <a href="index.php" class="brand-logo">
+      <a href="../index.php" class="brand-logo">
         <div class="brand-icon">CB</div>
         <div class="brand-text">
           <div class="brand-title">Campus<span>Bazar</span></div>
@@ -58,7 +58,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
       <nav>
         <ul class="nav-menu">
-          <li class="nav-item"><a href="index.php" class="nav-link">Home</a></li>
+          <li class="nav-item"><a href="../index.php" class="nav-link">Home</a></li>
           <li class="nav-item"><a href="student_registration.php" class="nav-link">Student Portal</a></li>
           <li class="nav-item"><a href="alumni_registration.php" class="nav-link">Alumni Portal</a></li>
           <li class="nav-item"><a href="teacher.php" class="nav-link">Faculty Portal</a></li>
@@ -67,7 +67,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
       </nav>
 
       <div class="nav-actions">
-        <a href="index.php" class="btn btn-outline">Back to Home</a>
+        <a href="../index.php" class="btn btn-outline">Back to Home</a>
       </div>
     </div>
   </header>
