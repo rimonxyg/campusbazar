@@ -1,293 +1,119 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CampusBazar — AIUB University Student Marketplace</title>
-    <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/navbar.css">
-  <link rel="stylesheet" href="css/home/home.css">
-</head>
-<body>
+<?php
+$page_title = 'Home';
+require_once __DIR__ . '/header.php';
 
-  <!-- Top Announcement Bar -->
-  <div class="top-header">
-    <div class="container">
-      <span>🎓 Dedicated Hyper-Local Marketplace for University Students in Bangladesh</span>
-      <div>
-        <span>Meetup Spot: AIUB Campus Cafeteria &amp; Building D</span>
-        <a href="html/login.php">Sign In</a>
-      </div>
-    </div>
-  </div>
+// Fetch active listings with seller, category, university
+$listings = db_fetch_all("
+    SELECT l.id, l.title, l.slug, l.price, l.condition_type, l.listing_type,
+           l.image_url_placeholder,
+           c.name AS category_name,
+           u.full_name AS seller_name,
+           uni.short_name AS university_short,
+           (SELECT li.image_url FROM listing_images li
+             WHERE li.listing_id = l.id ORDER BY li.sort_order ASC LIMIT 1)
+                AS image_url
+      FROM listings l
+      LEFT JOIN categories c ON c.id = l.category_id
+      LEFT JOIN users u ON u.id = l.seller_id
+      LEFT JOIN universities uni ON uni.id = l.university_id
+     WHERE l.status = 'active'
+     ORDER BY l.created_at DESC
+     LIMIT 24
+");
 
-    <header class="main-header">
-    <div class="navbar-container">
-            <a href="index.php" class="brand-logo">
-        <div class="brand-icon">CB</div>
-        <div class="brand-text">
-          <div class="brand-title">Campus<span>Bazar</span></div>
-          <div class="brand-subtitle">AIUB Student Exchange</div>
-        </div>
-      </a>
+// Categories for filter strip
+$categories = db_fetch_all("SELECT id, name, slug FROM categories WHERE is_active = 1 ORDER BY name");
 
-            <nav>
-        <ul class="nav-menu">
-          <li class="nav-item"><a href="index.php" class="nav-link active">Home</a></li>
-          <li class="nav-item"><a href="#categories" class="nav-link">Categories</a></li>
-          <li class="nav-item"><a href="#bundles" class="nav-link">Semester Bundles</a></li>
-          <li class="nav-item"><a href="html/student_registration.php" class="nav-link">Student Portal</a></li>
-          <li class="nav-item"><a href="html/alumni_registration.php" class="nav-link">Alumni Portal</a></li>
-          <li class="nav-item"><a href="html/teacher.php" class="nav-link">Faculty Portal</a></li>
+// Search by course code
+$search = trim($_GET['q'] ?? '');
+$search_results = [];
+if ($search !== '') {
+    $search_results = db_fetch_all("
+        SELECT l.id, l.title, l.price, co.course_code, co.title AS course_title
+          FROM listings l
+          JOIN listing_courses lc ON lc.listing_id = l.id
+          JOIN courses co ON co.id = lc.course_id
+         WHERE co.course_code LIKE CONCAT('%', ?, '%')
+            OR co.title LIKE CONCAT('%', ?, '%')
+           AND l.status = 'active'
+         ORDER BY l.price
+         LIMIT 50
+    ", [$search, $search], 'ss');
+}
+?>
+<section class="hero">
+    <h1>Find your semester essentials on campus</h1>
+    <form method="GET" action="index.php" class="search-form">
+        <input type="text" name="q" placeholder="Search by course code (e.g. CSE 3101)" value="<?php echo h($search); ?>">
+        <button type="submit">Search</button>
+    </form>
+</section>
+
+<?php if ($search !== ''): ?>
+<section class="search-results">
+    <h2>Results for “<?php echo h($search); ?>”</h2>
+    <?php if (empty($search_results)): ?>
+        <p>No listings match that course code.</p>
+    <?php else: ?>
+        <ul class="results-list">
+        <?php foreach ($search_results as $r): ?>
+            <li>
+                <a href="listing.php?id=<?php echo (int)$r['id']; ?>">
+                    <?php echo h($r['title']); ?>
+                </a>
+                — <?php echo h($r['course_code']); ?> (<?php echo h($r['course_title']); ?>)
+                — ৳<?php echo h(number_format((float)$r['price'], 2)); ?>
+            </li>
+        <?php endforeach; ?>
         </ul>
-      </nav>
+    <?php endif; ?>
+</section>
+<?php endif; ?>
 
-      <!-- Navigation Action Buttons -->
-      <div class="nav-actions">
-        <a href="html/login.php" class="btn btn-outline">Log In</a>
-        <a href="html/alumni_registration.php" class="btn btn-primary">Join Community</a>
-      </div>
+<section class="categories">
+    <h2>Browse Categories</h2>
+    <div class="category-grid">
+    <?php foreach ($categories as $cat): ?>
+        <a href="index.php?category=<?php echo h($cat['slug']); ?>" class="category-card">
+            <?php echo h($cat['name']); ?>
+        </a>
+    <?php endforeach; ?>
     </div>
-  </header>
+</section>
 
-  <main>
-    <!-- Hero Section with Course Code Search -->
-    <section class="hero-section">
-      <div class="container hero-content">
-        <div class="hero-badge">⚡ Safe &amp; Verified Campus Trading</div>
-        <h1 class="hero-title">Buy, Sell &amp; Pass Down <br><span>University Gear</span> to Juniors</h1>
-        <p class="hero-subtitle">Find used textbooks by course code, complete semester bundles, lab kits, and room essentials directly from seniors at your university.</p>
-        
-                <form class="hero-search-wrapper" action="html/login.php" method="get">
-          <input type="text" class="hero-search-input" placeholder="Search by Course Code (e.g. CSE 3101, EEE 2103) or Book Title..." required>
-          <button type="submit" class="hero-search-btn">Find Listings</button>
-        </form>
-
-        <div class="hero-quick-tags">
-          <span>Popular Searches:</span>
-          <a href="#" class="quick-tag">CSE 3101 (Algorithms)</a>
-          <a href="#" class="quick-tag">MAT 1205 (Integral Calculus)</a>
-          <a href="#" class="quick-tag">EEE 2103 (Electronics Lab)</a>
-          <a href="#" class="quick-tag">Semester 3 Bundle</a>
+<section class="listings">
+    <h2>Latest Listings</h2>
+    <?php if (empty($listings)): ?>
+        <p>No listings yet. Be the first to <a href="login.php">log in</a> and post one!</p>
+    <?php else: ?>
+        <div class="listing-grid">
+        <?php foreach ($listings as $l): ?>
+            <article class="listing-card">
+                <a href="listing.php?id=<?php echo (int)$l['id']; ?>">
+                    <?php if (!empty($l['image_url'])): ?>
+                        <img src="<?php echo h($l['image_url']); ?>" alt="<?php echo h($l['title']); ?>" loading="lazy">
+                    <?php else: ?>
+                        <div class="listing-thumb-placeholder">No image</div>
+                    <?php endif; ?>
+                    <h3><?php echo h($l['title']); ?></h3>
+                    <p class="price">৳<?php echo h(number_format((float)$l['price'], 2)); ?></p>
+                    <p class="meta">
+                        <?php echo h($l['category_name'] ?? 'Uncategorised'); ?>
+                        • <?php echo h(str_replace('_', ' ', $l['condition_type'])); ?>
+                        <?php if ($l['listing_type'] === 'bundle'): ?>
+                            • <span class="badge">Bundle</span>
+                        <?php endif; ?>
+                    </p>
+                    <p class="seller">
+                        by <?php echo h($l['seller_name']); ?>
+                        <?php if (!empty($l['university_short'])): ?>
+                            (<?php echo h($l['university_short']); ?>)
+                        <?php endif; ?>
+                    </p>
+                </a>
+            </article>
+        <?php endforeach; ?>
         </div>
-      </div>
-    </section>
-
-        <section class="features-section" id="how-it-works">
-      <div class="container">
-        <div class="features-grid">
-          <div class="feature-card">
-            <div class="feature-icon-box">🔍</div>
-            <h3>Course-Code Search</h3>
-            <p>Directly filter course textbooks, lecture notes, and lab slides matching your enrolled courses.</p>
-          </div>
-
-          <div class="feature-card">
-            <div class="feature-icon-box">📦</div>
-            <h3>Semester Bundles</h3>
-            <p>Seniors bundle all textbooks, notebooks, and lab equipment for an entire term into one discount pack.</p>
-          </div>
-
-          <div class="feature-card">
-            <div class="feature-icon-box">🏫</div>
-            <h3>On-Campus Meetup</h3>
-            <p>Exchange items directly on campus (Cafeteria, D-Building, Library). Zero courier charges or waiting.</p>
-          </div>
-
-          <div class="feature-card">
-            <div class="feature-icon-box">🛡️</div>
-            <h3>Verified Campus Accounts</h3>
-            <p>Restricted to verified students, teachers, and alumni with university credentials for fraud-free trading.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Categories Section -->
-    <section class="categories-section" id="categories">
-      <div class="container">
-        <div class="section-header">
-          <h2 class="section-title">Explore by Category</h2>
-          <p>Browse pre-owned items categorized specifically for university life.</p>
-        </div>
-
-        <div class="category-grid">
-          <a href="#" class="category-item">
-            <span class="category-icon">📚</span>
-            <span class="category-name">Textbooks</span>
-            <span class="category-count">120+ Books</span>
-          </a>
-          <a href="#" class="category-item">
-            <span class="category-icon">📝</span>
-            <span class="category-name">Course Notes &amp; Slides</span>
-            <span class="category-count">85+ Sets</span>
-          </a>
-          <a href="#" class="category-item">
-            <span class="category-icon">🔬</span>
-            <span class="category-name">Lab &amp; Stationery</span>
-            <span class="category-count">45+ Kits</span>
-          </a>
-          <a href="#" class="category-item">
-            <span class="category-icon">💻</span>
-            <span class="category-name">Electronics &amp; Calculators</span>
-            <span class="category-count">60+ Gadgets</span>
-          </a>
-          <a href="#" class="category-item">
-            <span class="category-icon">🚲</span>
-            <span class="category-name">Bicycles &amp; Transport</span>
-            <span class="category-count">18+ Cycles</span>
-          </a>
-          <a href="#" class="category-item">
-            <span class="category-icon">🛏️</span>
-            <span class="category-name">Hostel &amp; Dorm Room</span>
-            <span class="category-count">32+ Items</span>
-          </a>
-          <a href="#" class="category-item">
-            <span class="category-icon">🎁</span>
-            <span class="category-name">Semester Bundles</span>
-            <span class="category-count">24+ Combos</span>
-          </a>
-          <a href="#" class="category-item">
-            <span class="category-icon">🤝</span>
-            <span class="category-name">Alumni Donations</span>
-            <span class="category-count">Free / Discount</span>
-          </a>
-        </div>
-      </div>
-    </section>
-
-        <section class="listings-section" id="bundles">
-      <div class="container">
-        <div class="section-header">
-          <h2 class="section-title">Featured Semester Bundles</h2>
-          <p>Grab a complete term pack directly from graduating seniors.</p>
-        </div>
-
-        <div class="listings-grid">
-                    <article class="product-card">
-            <span class="product-badge-corner">Bundle</span>
-            <div class="product-image-container">📚📦</div>
-            <div class="product-details">
-              <span class="product-course">CSE 2nd Year Pack</span>
-              <h3 class="product-title">Full 4th Semester CSE Kit (Data Structures + Algorithms + Lab Manuals)</h3>
-              <p>Condition: <strong>Good</strong> • Seller: <em>Senior Graduating (AIUB)</em></p>
-              <div class="product-price-row">
-                <div>
-                  <span class="product-price">৳1,450</span>
-                  <span class="product-original-price">৳3,200</span>
-                </div>
-                <a href="html/login.php" class="btn btn-primary">View Bundle</a>
-              </div>
-            </div>
-          </article>
-
-                    <article class="product-card">
-            <span class="product-badge-corner">Textbook</span>
-            <div class="product-image-container">📘</div>
-            <div class="product-details">
-              <span class="product-course">MAT 1102</span>
-              <h3 class="product-title">Differential &amp; Integral Calculus (Howard Anton, 10th Ed)</h3>
-              <p>Condition: <strong>Like New</strong> • Seller: <em>Alumni CSE '25</em></p>
-              <div class="product-price-row">
-                <div>
-                  <span class="product-price">৳420</span>
-                  <span class="product-original-price">৳850</span>
-                </div>
-                <a href="html/login.php" class="btn btn-primary">Request</a>
-              </div>
-            </div>
-          </article>
-
-                    <article class="product-card">
-            <span class="product-badge-corner">Lab Gear</span>
-            <div class="product-image-container">🔬⚡</div>
-            <div class="product-details">
-              <span class="product-course">EEE 2104</span>
-              <h3 class="product-title">Breadboard, Digital Multimeter &amp; Component Kit</h3>
-              <p>Condition: <strong>Excellent</strong> • Seller: <em>EEE 3rd Year</em></p>
-              <div class="product-price-row">
-                <div>
-                  <span class="product-price">৳750</span>
-                  <span class="product-original-price">৳1,500</span>
-                </div>
-                <a href="html/login.php" class="btn btn-primary">Request</a>
-              </div>
-            </div>
-          </article>
-
-                    <article class="product-card">
-            <span class="product-badge-corner">Electronics</span>
-            <div class="product-image-container">📐📱</div>
-            <div class="product-details">
-              <span class="product-course">General Eng</span>
-              <h3 class="product-title">Casio fx-991EX ClassWiz Scientific Calculator (Original)</h3>
-              <p>Condition: <strong>Like New</strong> • Seller: <em>BBA Senior</em></p>
-              <div class="product-price-row">
-                <div>
-                  <span class="product-price">৳1,100</span>
-                  <span class="product-original-price">৳2,100</span>
-                </div>
-                <a href="html/login.php" class="btn btn-primary">Request</a>
-              </div>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-        <section class="cta-banner">
-      <div class="container">
-        <h2>Graduating or Finished Your Semester?</h2>
-        <p>Don't let your textbooks, lab kits, and slides collect dust in your room. Pass them on to juniors and earn cash or donate to help campus peers.</p>
-        <div>
-          <a href="html/login.php" class="btn btn-accent">Post a Listing Now</a>
-          <a href="html/alumni_registration.php" class="btn btn-outline" style="color: #ffffff; border-color: #ffffff; margin-left: 0.5rem;">Register as Alumni</a>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- Footer -->
-  <footer class="main-footer">
-    <div class="container">
-      <div class="footer-grid">
-        <div class="footer-col">
-          <h4>CampusBazar</h4>
-          <p>A Daraz-style, hyper-local marketplace exclusively designed for university students, faculty, and alumni in Bangladesh.</p>
-          <p><strong>Campus Meetup Spot:</strong> AIUB Cafeteria &amp; Building D Hallway.</p>
-        </div>
-        <div class="footer-col">
-          <h4>Registration Portals</h4>
-          <ul class="footer-links">
-            <li><a href="html/login.php">Unified Login</a></li>
-            <li><a href="html/student_registration.php">Student Registration</a></li>
-            <li><a href="html/alumni_registration.php">Alumni Registration</a></li>
-            <li><a href="html/teacher.php">Faculty Registration</a></li>
-            <li><a href="html/admin.php">Admin Portal</a></li>
-          </ul>
-        </div>
-        <div class="footer-col">
-          <h4>Categories</h4>
-          <ul class="footer-links">
-            <li><a href="#categories">Textbooks</a></li>
-            <li><a href="#categories">Semester Bundles</a></li>
-            <li><a href="#categories">Lab Instruments</a></li>
-            <li><a href="#categories">Course Lecture Notes</a></li>
-          </ul>
-        </div>
-        <div class="footer-col">
-          <h4>Academic Info</h4>
-          <p><strong>Course:</strong> Web Technology</p>
-          <p><strong>Institution:</strong> AIUB</p>
-          <p><strong>Stack:</strong> Pure HTML5 &amp; CSS3 (Lab Task 02)</p>
-        </div>
-      </div>
-
-      <div class="footer-bottom">
-        <p>&copy; 2026 CampusBazar — Built for Web Technology Lab Task 02. All rights reserved.</p>
-      </div>
-    </div>
-  </footer>
-
-</body>
-</html>
+    <?php endif; ?>
+</section>
+<?php require_once __DIR__ . '/footer.php'; ?>
