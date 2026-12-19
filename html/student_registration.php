@@ -105,7 +105,7 @@ $universities = get_universities();
 $departments  = get_departments();
 
 $page_title = 'Student Registration';
-$page_css   = ['css/student/student.css'];
+$page_css   = ['../css/student/student.css'];
 $css_path = '../css/';
 $html_path = '';
 $index_path = '../';
