@@ -26,6 +26,30 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $errors["login_password"] = "Password must be at least 8 characters long!";
     }
 
+    // Admin role: check the Admin ID / email and password in the database
+    // (same check as views/admin_login.php). Wrong details = error, not success.
+    if (empty($errors) && $role === "admin") {
+        require_once __DIR__ . "/controllers/admin_auth.php";
+        require_once __DIR__ . "/models/AdminModel.php";
+        $db = new Database();
+        $conn = $db->openConn();
+        $adminModel = new AdminModel();
+        $row = $adminModel->getByLogin($conn, $login_id);
+        $db->closeConn($conn);
+
+        if ($row === null || !password_verify($login_password, $row["password"])) {
+            $errors["login_password"] = "Invalid Admin ID/email or password.";
+        } else {
+            session_regenerate_id(true);
+            $_SESSION["admin_db_id"] = $row["id"];
+            $_SESSION["admin_id"] = $row["admin_id"];
+            $_SESSION["admin_name"] = $row["name"];
+            $_SESSION["admin_role"] = $row["role"];
+            header("Location: views/admin_dashboard.php");
+            exit;
+        }
+    }
+
     // If no errors, success
     if (empty($errors)) {
         $role_label = ucfirst($role);
