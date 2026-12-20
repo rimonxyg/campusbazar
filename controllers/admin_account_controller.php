@@ -17,9 +17,8 @@ $hasError = false;
 $db = new Database();
 $model = new AdminModel();
 $conn = $db->openConn();
-$result = $model->getById($conn, $id);
-if ($result->num_rows == 1) {
-    $row = $result->fetch_assoc();
+$row = $model->getById($conn, $id);
+if ($row !== null) {
     $adminId = $row["admin_id"];
     $name = $row["name"];
     $email = $row["email"];
@@ -105,7 +104,7 @@ if (isset($_POST["update"])) {
             header("Location: ../views/admin_account.php?updated=1");
             exit;
         } else {
-            $dbError = "Your account was not updated: " . $conn->error;
+            $dbError = "Your account was not updated: " . $db->lastError($conn);
         }
     }
 }

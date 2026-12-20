@@ -16,6 +16,8 @@ $model = new StudentModel();
 $search = trim($_GET["q"] ?? "");
 $students = $model->search($conn, $search);
 
+$notFoundMsg = isset($_GET["notfound"]) ? "That student was not found." : "";
+
 // ---------- Add / Edit form ----------
 $editId = (int) ($_GET["id"] ?? 0);
 $isEdit = $editId > 0;
@@ -31,9 +33,8 @@ if (isset($_GET["saved"])) {
 
 // Edit: load the student into the form
 if ($isEdit && !isset($_POST["submit"])) {
-    $result = $model->getById($conn, $editId);
-    if ($result->num_rows == 1) {
-        $row = $result->fetch_assoc();
+    $row = $model->getById($conn, $editId);
+    if ($row !== null) {
         $studentId = $row["student_id"];
         $name = $row["name"];
         $email = $row["email"];
@@ -120,7 +121,7 @@ if (isset($_POST["submit"])) {
             header("Location: ../views/" . $target);
             exit;
         }
-        $dbError = "Could not save the student: " . $conn->error;
+        $dbError = "Could not save the student: " . $db->lastError($conn);
     }
 }
 

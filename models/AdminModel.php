@@ -3,7 +3,7 @@
 // CampusBazar — Admin model: queries on the `admin` table
 // All queries use prepared statements.
 // ============================================================
-require_once __DIR__ . "/../config/database.php";
+require_once __DIR__ . "/Database.php";
 
 class AdminModel
 {
@@ -12,7 +12,7 @@ class AdminModel
         $stmt = $conn->prepare("SELECT * FROM admin WHERE admin_id = ? OR email = ?");
         $stmt->bind_param("ss", $loginId, $loginId);
         $stmt->execute();
-        return $stmt->get_result();
+        return $stmt->get_result()->fetch_assoc(); // one row, or null if not found
     }
 
     function getById($conn, $id)
@@ -20,7 +20,7 @@ class AdminModel
         $stmt = $conn->prepare("SELECT * FROM admin WHERE id = ?");
         $stmt->bind_param("i", $id);
         $stmt->execute();
-        return $stmt->get_result();
+        return $stmt->get_result()->fetch_assoc(); // one row, or null if not found
     }
 
     // Is this value already used by another admin? ($column is fixed by the code, never user input)

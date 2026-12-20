@@ -2,7 +2,7 @@
 // ============================================================
 // CampusBazar — Course model: CRUD on the `courses` table
 // ============================================================
-require_once __DIR__ . "/../config/database.php";
+require_once __DIR__ . "/Database.php";
 
 class CourseModel
 {
@@ -24,7 +24,7 @@ class CourseModel
             ORDER BY c.course_code");
         $stmt->bind_param("ssss", $like, $like, $like, $like);
         $stmt->execute();
-        return $stmt->get_result();
+        return $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
     }
 
     function getById($conn, $id)
@@ -32,7 +32,7 @@ class CourseModel
         $stmt = $conn->prepare("SELECT * FROM courses WHERE id = ?");
         $stmt->bind_param("i", $id);
         $stmt->execute();
-        return $stmt->get_result();
+        return $stmt->get_result()->fetch_assoc(); // one row, or null if not found
     }
 
     function isTaken($conn, $column, $value, $exceptId)

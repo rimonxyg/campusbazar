@@ -97,7 +97,7 @@ if (isset($_POST["submit"])) {
                 $successMsg = "Admin " . $name . " (" . $adminId . ") was added. They can log in now.";
                 $name = $email = $adminId = $phone = $role = "";
             } else {
-                $dbError = "Could not save the admin: " . $conn->error;
+                $dbError = "Could not save the admin: " . $db->lastError($conn);
             }
         }
         $db->closeConn($conn);

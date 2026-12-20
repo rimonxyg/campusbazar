@@ -16,6 +16,8 @@ $model = new FacultyModel();
 $search = trim($_GET["q"] ?? "");
 $facultyList = $model->search($conn, $search);
 
+$notFoundMsg = isset($_GET["notfound"]) ? "That faculty member was not found." : "";
+
 // ---------- Add / Edit form ----------
 $editId = (int) ($_GET["id"] ?? 0);
 $isEdit = $editId > 0;
@@ -30,9 +32,8 @@ if (isset($_GET["saved"])) {
 }
 
 if ($isEdit && !isset($_POST["submit"])) {
-    $result = $model->getById($conn, $editId);
-    if ($result->num_rows == 1) {
-        $row = $result->fetch_assoc();
+    $row = $model->getById($conn, $editId);
+    if ($row !== null) {
         $facultyId = $row["faculty_id"];
         $name = $row["name"];
         $email = $row["email"];
@@ -112,7 +113,7 @@ if (isset($_POST["submit"])) {
             header("Location: ../views/" . $target);
             exit;
         }
-        $dbError = "Could not save the faculty member: " . $conn->error;
+        $dbError = "Could not save the faculty member: " . $db->lastError($conn);
     }
 }
 

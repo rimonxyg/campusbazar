@@ -22,15 +22,6 @@ function sendJson($data)
     exit;
 }
 
-function allRows($result)
-{
-    $rows = [];
-    while ($row = $result->fetch_assoc()) {
-        $rows[] = $row;
-    }
-    return $rows;
-}
-
 $action = $_POST["action"] ?? ($_GET["action"] ?? "");
 
 $db = new Database();
@@ -49,7 +40,7 @@ if ($action === "stats") {
         "faculty"      => (int) $facultyModel->countAll($conn),
         "courses"      => (int) $courseModel->countAll($conn),
         "admins"       => (int) $adminModel->countAll($conn),
-        "byDepartment" => allRows($studentModel->countByDepartment($conn)),
+        "byDepartment" => $studentModel->countByDepartment($conn),
         "updatedAt"    => date("h:i:s A"),
     ];
     $db->closeConn($conn);
@@ -71,7 +62,7 @@ if ($action === "search_students" || $action === "search_faculty" || $action ===
     } else {
         $model = new CourseModel();
     }
-    $rows = allRows($model->search($conn, $q));
+    $rows = $model->search($conn, $q);
     $db->closeConn($conn);
     sendJson(["success" => true, "count" => count($rows), "rows" => $rows]);
 }

@@ -2,7 +2,7 @@
 
 **Owner:** M. Hasibul Khan ([@ehacker76](https://github.com/ehacker76))
 **Branch:** `feature/hasib-admin` (never pushed to `main`; merge only after approval)
-**Last updated:** 2026-12-13 (Phase 4: Final Lab admin panel, MVC + 12 DB operations + AJAX/JSON + session/cookie)
+**Last updated:** 2026-12-20 (Phase 4.1: strict MVC split checked against sir's rules)
 
 ---
 
@@ -50,7 +50,8 @@ Extra: admin login (read), My Account update + photo upload, Add Admin (insert w
 | File | Purpose |
 |---|---|
 | `database/campusbazar.sql` | DB `campusbazar`: `admin`, `students`, `faculty`, `courses` + demo data |
-| `config/database.php` | `Database` class: `openConn()` / `closeConn()` |
+| `config/database.php` | Database settings only (host, user, password, DB name) |
+| `models/Database.php` | `Database` class: `openConn()`, `lastError()`, `closeConn()` |
 | `models/AdminModel.php` | admin login, read, update, insert, count |
 | `models/StudentModel.php` | student insert, search, get, update, delete, count, count by department |
 | `models/FacultyModel.php` | faculty CRUD + dropdown list |
@@ -76,6 +77,12 @@ Extra: admin login (read), My Account update + photo upload, Add Admin (insert w
 | `assets/js/admin_validation.js` | client-side validation |
 | `assets/js/admin_ajax.js` | XMLHttpRequest + JSON |
 | `uploads/admins/.gitignore` | keeps uploaded photos out of Git |
+
+## 🧱 Strict MVC split (Phase 4.1, sir's rules)
+- **Model** (`models/`): the DB connection (`Database.php`) and every SQL query. Models now return plain PHP arrays, so no other layer touches mysqli.
+- **Controller** (`controllers/`): form handling, PHP validation, sessions/cookies, redirects. It calls the models and prepares every variable the view needs (`$adminName`, `$adminRole`, `$adminMenu`, `$notFoundMsg`, lists as arrays).
+- **View** (`views/`): HTML + CSS + JS and `echo`/`foreach` to show data. No SQL, no `$_SESSION`, `$_GET`, `$_POST` or `$_COOKIE`, no validation.
+- Fixed in 4.1: the header view read `$_SESSION` and built the menu; list views looped over mysqli results and read `$_GET["notfound"]`; controllers read `$conn->error` directly; the DB connection lived in `config/`.
 
 ## ✏️ Modified / removed files (Phase 4)
 - Removed my old files: `view/`, `control/`, `model/`, `js/admin_login.js`, `js/admin_account.js`, `js/admin_register.js`, `css/admin/dashboard.css`, `campusbazar_admin.sql` (their code moved into the new folders)
@@ -108,7 +115,7 @@ Tested in the cloud on PHP 8.3.6 + MariaDB 10.11 (`php -S`), fresh import of `da
 
 | Environment | Result |
 |---|---|
-| Cloud (PHP 8.3 + MariaDB) | ✅ 69/69 checks pass |
+| Cloud (PHP 8.3 + MariaDB) | ✅ 69/69 checks pass (run again after the 4.1 MVC change: still 69/69) |
 | Your PC (XAMPP PHP 8.0 + MySQL) | ❌ Not tested yet |
 | XAMPP Apache (htdocs) | ❌ Not tested yet |
 
@@ -160,3 +167,4 @@ Bug found and fixed during testing: the search box had `id="liveSearch"`, the sa
 | 2.5 | `b14d865` Restructure admin module into view/control/model folders (teacher's style) | ✅ Pushed |
 | 3 | Admin database, My Account and Add Admin | ⏳ Not pushed yet |
 | 4 | Final Lab admin panel (4 commits: database + models, controllers, views + assets, cleanup + tracker) | ⏳ Not pushed yet |
+| 4.1 | Strict MVC split (models return arrays, no session/GET in views) | ⏳ Not pushed yet |

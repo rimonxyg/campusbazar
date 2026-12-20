@@ -20,10 +20,11 @@ $courses = $model->search($conn, $search);
 
 // Faculty list for the "Assigned Faculty" dropdown
 $facultyOptions = [];
-$fres = $facultyModel->getAllForDropdown($conn);
-while ($f = $fres->fetch_assoc()) {
+foreach ($facultyModel->getAllForDropdown($conn) as $f) {
     $facultyOptions[$f["id"]] = $f["name"] . " (" . $f["faculty_id"] . ")";
 }
+
+$notFoundMsg = isset($_GET["notfound"]) ? "That course was not found." : "";
 
 // ---------- Add / Edit form ----------
 $editId = (int) ($_GET["id"] ?? 0);
@@ -39,9 +40,8 @@ if (isset($_GET["saved"])) {
 }
 
 if ($isEdit && !isset($_POST["submit"])) {
-    $result = $model->getById($conn, $editId);
-    if ($result->num_rows == 1) {
-        $row = $result->fetch_assoc();
+    $row = $model->getById($conn, $editId);
+    if ($row !== null) {
         $courseCode = $row["course_code"];
         $title = $row["title"];
         $credit = $row["credit"];
@@ -110,7 +110,7 @@ if (isset($_POST["submit"])) {
             header("Location: ../views/" . $target);
             exit;
         }
-        $dbError = "Could not save the course: " . $conn->error;
+        $dbError = "Could not save the course: " . $db->lastError($conn);
     }
 }
 

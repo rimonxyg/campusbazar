@@ -19,12 +19,29 @@ function isAdminLoggedIn()
     return isset($_SESSION["admin_db_id"]);
 }
 
-// For pages: send visitors who are not logged in to the login page
+// For pages: send visitors who are not logged in to the login page.
+// For logged-in admins, get the data the shared header needs
+// ($adminName, $adminRole, $adminMenu), so the view does not read the session.
 function requireAdmin()
 {
+    global $adminName, $adminRole, $adminMenu;
+
     if (!isAdminLoggedIn()) {
         header("Location: ../views/admin_login.php?required=1");
         exit;
+    }
+
+    $adminName = $_SESSION["admin_name"];
+    $adminRole = $_SESSION["admin_role"];
+    $adminMenu = [
+        "dashboard" => ["admin_dashboard.php", "Dashboard"],
+        "students"  => ["admin_students.php", "Students"],
+        "faculty"   => ["admin_faculty.php", "Faculty"],
+        "courses"   => ["admin_courses.php", "Courses"],
+        "account"   => ["admin_account.php", "My Account"],
+    ];
+    if (isSuperAdmin()) {
+        $adminMenu["register"] = ["admin_register.php", "Add Admin"];
     }
 }
 

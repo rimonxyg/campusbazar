@@ -48,8 +48,7 @@ if (isset($_POST["submit"])) {
         $db = new Database();
         $conn = $db->openConn();
         $model = new AdminModel();
-        $result = $model->getByLogin($conn, $loginId);
-        $row = ($result->num_rows == 1) ? $result->fetch_assoc() : null;
+        $row = $model->getByLogin($conn, $loginId);
         $db->closeConn($conn);
 
         if ($row === null || !password_verify($password, $row["password"])) {

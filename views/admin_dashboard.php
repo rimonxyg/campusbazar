@@ -6,7 +6,7 @@ include "admin_header.php";
 ?>
       <div class="dash-page-head">
         <h2>Dashboard</h2>
-        <p>Welcome, <?php echo htmlspecialchars($_SESSION["admin_name"]); ?>. The numbers below update automatically (AJAX + JSON).</p>
+        <p>Welcome, <?php echo htmlspecialchars($adminName); ?>. The numbers below update automatically (AJAX + JSON).</p>
       </div>
 
       <?php if ($errorMsg !== ""): ?>

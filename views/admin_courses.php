@@ -12,8 +12,8 @@ include "admin_header.php";
         <a href="admin_course_form.php" class="btn btn-primary">+ Add Course</a>
       </div>
 
-      <?php if (isset($_GET["notfound"])): ?>
-        <div class="form-alert form-alert-error"><strong>⚠ That course was not found.</strong></div>
+      <?php if ($notFoundMsg !== ""): ?>
+        <div class="form-alert form-alert-error"><strong>⚠ <?php echo htmlspecialchars($notFoundMsg); ?></strong></div>
       <?php endif; ?>
       <div id="ajaxMessage" class="form-alert" style="display:none"></div>
 
@@ -21,7 +21,7 @@ include "admin_header.php";
       <form method="get" action="" class="dash-filter" onsubmit="return false;">
         <input type="text" name="q" id="searchBox" placeholder="Type to search by course code, title, department or faculty..."
                value="<?php echo htmlspecialchars($search); ?>" onkeyup="liveSearch('courses', this.value)" autocomplete="off">
-        <span class="result-count" id="resultCount"><?php echo $courses->num_rows; ?> found</span>
+        <span class="result-count" id="resultCount"><?php echo count($courses); ?> found</span>
       </form>
 
       <div class="dash-panel table-wrap">
@@ -30,7 +30,7 @@ include "admin_header.php";
             <tr><th>Code</th><th>Title</th><th>Credit</th><th>Dept.</th><th>Faculty</th><th>Actions</th></tr>
           </thead>
           <tbody id="resultBody">
-            <?php while ($c = $courses->fetch_assoc()): ?>
+            <?php foreach ($courses as $c): ?>
               <tr id="row-course-<?php echo $c["id"]; ?>">
                 <td class="nowrap"><?php echo htmlspecialchars($c["course_code"]); ?></td>
                 <td><?php echo htmlspecialchars($c["title"]); ?></td>
@@ -42,10 +42,10 @@ include "admin_header.php";
                   <button type="button" class="btn-mini btn-bad" data-label="<?php echo htmlspecialchars($c["course_code"]); ?>" onclick="deleteItem('course', <?php echo $c["id"]; ?>, this)">Delete</button>
                 </td>
               </tr>
-            <?php endwhile; ?>
+            <?php endforeach; ?>
           </tbody>
         </table>
-        <p class="empty-note" id="emptyNote" style="<?php echo ($courses->num_rows > 0) ? "display:none" : ""; ?>">No courses found.</p>
+        <p class="empty-note" id="emptyNote" style="<?php echo (count($courses) > 0) ? "display:none" : ""; ?>">No courses found.</p>
       </div>
 
 <?php include "admin_footer.php"; ?>

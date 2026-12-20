@@ -2,7 +2,7 @@
 // ============================================================
 // CampusBazar — Faculty model: CRUD on the `faculty` table
 // ============================================================
-require_once __DIR__ . "/../config/database.php";
+require_once __DIR__ . "/Database.php";
 
 class FacultyModel
 {
@@ -23,7 +23,7 @@ class FacultyModel
             ORDER BY id DESC");
         $stmt->bind_param("sssss", $like, $like, $like, $like, $like);
         $stmt->execute();
-        return $stmt->get_result();
+        return $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
     }
 
     function getById($conn, $id)
@@ -31,13 +31,13 @@ class FacultyModel
         $stmt = $conn->prepare("SELECT * FROM faculty WHERE id = ?");
         $stmt->bind_param("i", $id);
         $stmt->execute();
-        return $stmt->get_result();
+        return $stmt->get_result()->fetch_assoc(); // one row, or null if not found
     }
 
     // For the "Assigned Faculty" dropdown on the course form
     function getAllForDropdown($conn)
     {
-        return $conn->query("SELECT id, faculty_id, name FROM faculty ORDER BY name");
+        return $conn->query("SELECT id, faculty_id, name FROM faculty ORDER BY name")->fetch_all(MYSQLI_ASSOC);
     }
 
     function isTaken($conn, $column, $value, $exceptId)

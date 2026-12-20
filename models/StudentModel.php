@@ -2,7 +2,7 @@
 // ============================================================
 // CampusBazar — Student model: CRUD on the `students` table
 // ============================================================
-require_once __DIR__ . "/../config/database.php";
+require_once __DIR__ . "/Database.php";
 
 class StudentModel
 {
@@ -23,7 +23,7 @@ class StudentModel
             ORDER BY id DESC");
         $stmt->bind_param("ssss", $like, $like, $like, $like);
         $stmt->execute();
-        return $stmt->get_result();
+        return $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
     }
 
     function getById($conn, $id)
@@ -31,7 +31,7 @@ class StudentModel
         $stmt = $conn->prepare("SELECT * FROM students WHERE id = ?");
         $stmt->bind_param("i", $id);
         $stmt->execute();
-        return $stmt->get_result();
+        return $stmt->get_result()->fetch_assoc(); // one row, or null if not found
     }
 
     // Is this value already used by another student? ($column is fixed by the code)
@@ -67,6 +67,6 @@ class StudentModel
 
     function countByDepartment($conn)
     {
-        return $conn->query("SELECT department, COUNT(*) AS total FROM students GROUP BY department ORDER BY total DESC");
+        return $conn->query("SELECT department, COUNT(*) AS total FROM students GROUP BY department ORDER BY total DESC")->fetch_all(MYSQLI_ASSOC);
     }
 }

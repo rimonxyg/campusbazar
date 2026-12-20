@@ -3,17 +3,9 @@
 // Shared top part of every logged-in admin page:
 // <head>, header bar and sidebar menu.
 // Set $pageTitle and $activePage before including this file.
+// $adminName, $adminRole and $adminMenu come from requireAdmin()
+// in controllers/admin_auth.php.
 // ============================================================
-$menu = [
-    "dashboard" => ["admin_dashboard.php", "Dashboard"],
-    "students"  => ["admin_students.php", "Students"],
-    "faculty"   => ["admin_faculty.php", "Faculty"],
-    "courses"   => ["admin_courses.php", "Courses"],
-    "account"   => ["admin_account.php", "My Account"],
-];
-if (isSuperAdmin()) {
-    $menu["register"] = ["admin_register.php", "Add Admin"];
-}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -48,7 +40,7 @@ if (isSuperAdmin()) {
       </nav>
 
       <div class="nav-actions">
-        <span class="admin-who"><?php echo htmlspecialchars($_SESSION["admin_name"]); ?> <span class="admin-badge"><?php echo htmlspecialchars($_SESSION["admin_role"]); ?></span></span>
+        <span class="admin-who"><?php echo htmlspecialchars($adminName); ?> <span class="admin-badge"><?php echo htmlspecialchars($adminRole); ?></span></span>
         <a href="../controllers/admin_logout_controller.php" class="btn btn-outline">Logout</a>
       </div>
     </div>
@@ -58,7 +50,7 @@ if (isSuperAdmin()) {
     <aside class="dash-sidebar">
       <div class="dash-sidebar-title">Admin Panel</div>
       <ul class="dash-menu">
-        <?php foreach ($menu as $key => $item): ?>
+        <?php foreach ($adminMenu as $key => $item): ?>
           <li><a href="<?php echo $item[0]; ?>" class="<?php echo ($activePage === $key) ? "active" : ""; ?>"><?php echo $item[1]; ?></a></li>
         <?php endforeach; ?>
       </ul>
