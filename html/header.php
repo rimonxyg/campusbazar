@@ -17,8 +17,8 @@ $user = current_user();
     <?php endforeach; endif; ?>
 </head>
 <body>
-<header class="navbar">
-    <div class="container nav-container">
+<header class="main-header">
+    <div class="navbar-container">
         <a href="<?php echo h($index_path); ?>index.php" class="logo">CampusBazar</a>
         <nav class="nav-links">
             <a href="<?php echo h($index_path); ?>index.php">Home</a>
