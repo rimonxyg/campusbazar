@@ -30,14 +30,14 @@ function conditionLabel($type) {
       <span>🎓 Dedicated Hyper-Local Marketplace for University Students in Bangladesh</span>
       <div>
         <span>Meetup Spot: AIUB Campus Cafeteria &amp; Building D</span>
-        <a href="login.php">Sign In</a>
+        <a href="view/login.php">Sign In</a>
       </div>
     </div>
   </div>
 
   <header class="main-header">
     <div class="navbar-container">
-      <a href="../index.php" class="brand-logo">
+      <a href="index.php" class="brand-logo">
         <div class="brand-icon">CB</div>
         <div class="brand-text">
           <div class="brand-title">Campus<span>Bazar</span></div>
@@ -47,18 +47,18 @@ function conditionLabel($type) {
 
       <nav>
         <ul class="nav-menu">
-          <li class="nav-item"><a href="../index.php" class="nav-link active">Home</a></li>
+          <li class="nav-item"><a href="index.php" class="nav-link active">Home</a></li>
           <li class="nav-item"><a href="#categories" class="nav-link">Categories</a></li>
           <li class="nav-item"><a href="#bundles" class="nav-link">Semester Bundles</a></li>
-          <li class="nav-item"><a href="student_registration.php" class="nav-link">Student Portal</a></li>
-          <li class="nav-item"><a href="alumni_registration.php" class="nav-link">Alumni Portal</a></li>
-          <li class="nav-item"><a href="teacher.php" class="nav-link">Faculty Portal</a></li>
+          <li class="nav-item"><a href="controler/student_control.php" class="nav-link">Student Portal</a></li>
+          <li class="nav-item"><a href="controler/alumni_control.php" class="nav-link">Alumni Portal</a></li>
+          <li class="nav-item"><a href="controler/teacher_control.php" class="nav-link">Faculty Portal</a></li>
         </ul>
       </nav>
 
       <div class="nav-actions">
-        <a href="login.php" class="btn btn-outline">Log In</a>
-        <a href="alumni_registration.php" class="btn btn-primary">Join Community</a>
+        <a href="view/login.php" class="btn btn-outline">Log In</a>
+        <a href="controler/alumni_control.php" class="btn btn-primary">Join Community</a>
       </div>
     </div>
   </header>
@@ -71,7 +71,7 @@ function conditionLabel($type) {
         <h1 class="hero-title">Buy, Sell &amp; Pass Down <br><span>University Gear</span> to Juniors</h1>
         <p class="hero-subtitle">Find used textbooks by course code, complete semester bundles, lab kits, and room essentials directly from seniors at your university.</p>
 
-        <form class="hero-search-wrapper" action="login.php" method="get">
+        <form class="hero-search-wrapper" action="view/login.php" method="get">
           <input type="text" name="q" class="hero-search-input"
                  placeholder="Search by Course Code (e.g. CSE 3101, EEE 2103) or Book Title..." required>
           <button type="submit" class="hero-search-btn">Find Listings</button>
@@ -81,7 +81,7 @@ function conditionLabel($type) {
           <span>Popular Searches:</span>
           <?php if (!empty($popular_courses)): ?>
             <?php foreach ($popular_courses as $course): ?>
-              <a href="login.php?q=<?php echo urlencode($course["course_code"]); ?>" class="quick-tag">
+              <a href="view/login.php?q=<?php echo urlencode($course["course_code"]); ?>" class="quick-tag">
                 <?php echo htmlspecialchars($course["course_code"]); ?>
                 (<?php echo htmlspecialchars($course["title"]); ?>)
               </a>
@@ -192,7 +192,7 @@ function conditionLabel($type) {
                     <div>
                       <span class="product-price">৳<?php echo number_format((float)$bundle["price"], 0); ?></span>
                     </div>
-                    <a href="login.php?listing=<?php echo (int)$bundle["id"]; ?>" class="btn btn-primary">View Bundle</a>
+                    <a href="view/login.php?listing=<?php echo (int)$bundle["id"]; ?>" class="btn btn-primary">View Bundle</a>
                   </div>
                 </div>
               </article>
@@ -212,8 +212,8 @@ function conditionLabel($type) {
         <h2>Graduating or Finished Your Semester?</h2>
         <p>Don't let your textbooks, lab kits, and slides collect dust in your room. Pass them on to juniors and earn cash or donate to help campus peers.</p>
         <div>
-          <a href="login.php" class="btn btn-accent">Post a Listing Now</a>
-          <a href="alumni_registration.php" class="btn btn-outline"
+          <a href="view/login.php" class="btn btn-accent">Post a Listing Now</a>
+          <a href="controler/alumni_control.php" class="btn btn-outline"
              style="color:#ffffff; border-color:#ffffff; margin-left:0.5rem;">
             Register as Alumni
           </a>
@@ -234,11 +234,11 @@ function conditionLabel($type) {
         <div class="footer-col">
           <h4>Registration Portals</h4>
           <ul class="footer-links">
-            <li><a href="login.php">Unified Login</a></li>
-            <li><a href="student_registration.php">Student Registration</a></li>
-            <li><a href="alumni_registration.php">Alumni Registration</a></li>
-            <li><a href="teacher.php">Faculty Registration</a></li>
-            <li><a href="admin.php">Admin Portal</a></li>
+            <li><a href="view/login.php">Unified Login</a></li>
+            <li><a href="controler/student_control.php">Student Registration</a></li>
+            <li><a href="controler/alumni_control.php">Alumni Registration</a></li>
+            <li><a href="controler/teacher_control.php">Faculty Registration</a></li>
+            <li><a href="controler/admin_control.php">Admin Portal</a></li>
           </ul>
         </div>
         <div class="footer-col">

@@ -1,5 +1,7 @@
 <?php
 
+include __DIR__ . "/../view/student_registration.php";
+
 // Start session before any HTML output
 if (session_status() === PHP_SESSION_NONE) {
     session_start();

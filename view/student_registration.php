@@ -1,6 +1,3 @@
-<?php
-include __DIR__ . "/../controler/student_control.php";
-?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
