@@ -151,6 +151,212 @@ class mydb
         return $stats;
     }
 
+    // =================================================
+    // STUDENT METHODS (normalized: users + student_profiles)
+    // =================================================
+
+    // Look up university id by short name (e.g. 'AIUB')
+    function getUniversityByShortName($conn, $shortName)
+    {
+        $stmt = $conn->prepare("SELECT id FROM universities WHERE short_name = ? LIMIT 1");
+        if (!$stmt) { return null; }
+        $stmt->bind_param("s", $shortName);
+        $stmt->execute();
+        $res = $stmt->get_result();
+        $row = $res ? $res->fetch_assoc() : null;
+        $stmt->close();
+        return $row ? (int)$row["id"] : null;
+    }
+
+    // Look up department id by name within a university
+    function getDepartmentByName($conn, $universityId, $name)
+    {
+        $stmt = $conn->prepare(
+            "SELECT id FROM departments WHERE university_id = ? AND name = ? LIMIT 1"
+        );
+        if (!$stmt) { return null; }
+        $stmt->bind_param("is", $universityId, $name);
+        $stmt->execute();
+        $res = $stmt->get_result();
+        $row = $res ? $res->fetch_assoc() : null;
+        $stmt->close();
+        return $row ? (int)$row["id"] : null;
+    }
+
+    // CREATE: Insert student into users + student_profiles (transaction)
+    function insertStudent(
+        $conn,
+        $fullName,
+        $email,
+        $passwordHash,
+        $phone,
+        $studentId,
+        $universityId,
+        $departmentId,
+        $batch,
+        $semester
+    ) {
+        $conn->begin_transaction();
+
+        try {
+            // 1. users row
+            $sql1 = "INSERT INTO users
+                     (email, password_hash, full_name, phone, role, status)
+                     VALUES (?, ?, ?, ?, 'student', 'pending')";
+            $stmt1 = $conn->prepare($sql1);
+            if (!$stmt1) { throw new Exception("users prepare failed"); }
+
+            $stmt1->bind_param("ssss", $email, $passwordHash, $fullName, $phone);
+            if (!$stmt1->execute()) { throw new Exception("users insert failed"); }
+
+            $userId = $conn->insert_id;
+            $stmt1->close();
+
+            // 2. student_profiles row
+            $sql2 = "INSERT INTO student_profiles
+                     (user_id, university_id, department_id, student_id, batch, semester)
+                     VALUES (?, ?, ?, ?, ?, ?)";
+            $stmt2 = $conn->prepare($sql2);
+            if (!$stmt2) { throw new Exception("profiles prepare failed"); }
+
+            $stmt2->bind_param(
+                "iiisss",
+                $userId,
+                $universityId,
+                $departmentId,
+                $studentId,
+                $batch,
+                $semester
+            );
+            if (!$stmt2->execute()) { throw new Exception("profiles insert failed"); }
+            $stmt2->close();
+
+            $conn->commit();
+            return true;
+
+        } catch (Exception $e) {
+            $conn->rollback();
+            return false;
+        }
+    }
+
+    // READ: Get student profile joined with users
+    function getStudentByEmail($conn, $email)
+    {
+        $sql = "SELECT u.id, u.email, u.full_name, u.phone, u.role, u.status,
+                       sp.university_id, sp.department_id, sp.student_id,
+                       sp.batch, sp.semester
+                FROM users u
+                LEFT JOIN student_profiles sp ON sp.user_id = u.id
+                WHERE u.email = ? AND u.role = 'student'
+                LIMIT 1";
+
+        $stmt = $conn->prepare($sql);
+        if (!$stmt) { return null; }
+        $stmt->bind_param("s", $email);
+        $stmt->execute();
+        $res = $stmt->get_result();
+        $stmt->close();
+        return $res;
+    }
+
+    // READ: Get all students (with profile)
+    function getAllStudents($conn)
+    {
+        $sql = "SELECT u.id, u.full_name, u.email, u.phone, u.status, u.created_at,
+                       sp.student_id, sp.batch, sp.semester,
+                       d.name AS department_name, un.short_name AS university
+                FROM users u
+                INNER JOIN student_profiles sp ON sp.user_id = u.id
+                LEFT JOIN departments d  ON d.id  = sp.department_id
+                LEFT JOIN universities un ON un.id = sp.university_id
+                WHERE u.role = 'student'
+                ORDER BY u.id DESC";
+
+        return $conn->query($sql);
+    }
+
+    // UPDATE: Update student (users + student_profiles)
+    function updateStudent(
+        $conn,
+        $userId,
+        $fullName,
+        $phone,
+        $studentId,
+        $universityId,
+        $departmentId,
+        $batch,
+        $semester
+    ) {
+        $conn->begin_transaction();
+
+        try {
+            $s1 = $conn->prepare(
+                "UPDATE users SET full_name=?, phone=? WHERE id=? AND role='student'"
+            );
+            $s1->bind_param("ssi", $fullName, $phone, $userId);
+            $s1->execute();
+            $s1->close();
+
+            $s2 = $conn->prepare(
+                "UPDATE student_profiles SET
+                    student_id=?, university_id=?, department_id=?,
+                    batch=?, semester=?
+                 WHERE user_id=?"
+            );
+            $s2->bind_param(
+                "siisss",
+                $studentId,
+                $universityId,
+                $departmentId,
+                $batch,
+                $semester,
+                $userId
+            );
+            $s2->execute();
+            $s2->close();
+
+            $conn->commit();
+            return true;
+        } catch (Exception $e) {
+            $conn->rollback();
+            return false;
+        }
+    }
+
+    // DELETE: Delete student (cascade deletes profile)
+    function deleteStudent($conn, $userId)
+    {
+        $stmt = $conn->prepare("DELETE FROM users WHERE id=? AND role='student'");
+        $stmt->bind_param("i", $userId);
+        $result = $stmt->execute();
+        $stmt->close();
+        return $result;
+    }
+
+    // LOGIN: Verify student credentials
+    function checkStudentLogin($conn, $email, $password)
+    {
+        $stmt = $conn->prepare(
+            "SELECT id, password_hash, status
+             FROM users
+             WHERE email=? AND role='student'
+             LIMIT 1"
+        );
+        if (!$stmt) { return false; }
+        $stmt->bind_param("s", $email);
+        $stmt->execute();
+        $res = $stmt->get_result();
+        $row = $res ? $res->fetch_assoc() : null;
+        $stmt->close();
+
+        if ($row && $row["status"] !== "blocked"
+            && password_verify($password, $row["password_hash"])) {
+            return (int)$row["id"];
+        }
+        return false;
+    }
+
     // CREATE: Insert teacher
     function insertTeacher(
         $conn,
