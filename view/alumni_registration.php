@@ -125,15 +125,15 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
       <nav>
         <ul class="nav-menu">
           <li class="nav-item"><a href="../index.php" class="nav-link">Home</a></li>
-          <li class="nav-item"><a href="student_registration.php" class="nav-link">Student Portal</a></li>
-          <li class="nav-item"><a href="alumni_registration.php" class="nav-link active">Alumni Portal</a></li>
-          <li class="nav-item"><a href="teacher.php" class="nav-link">Faculty Portal</a></li>
-          <li class="nav-item"><a href="admin.php" class="nav-link">Admin Portal</a></li>
+          <li class="nav-item"><a href="student_control.php" class="nav-link">Student Portal</a></li>
+          <li class="nav-item"><a href="alumni_control.php" class="nav-link active">Alumni Portal</a></li>
+          <li class="nav-item"><a href="../view/teacher.php" class="nav-link">Faculty Portal</a></li>
+          <li class="nav-item"><a href="../view/admin.php" class="nav-link">Admin Portal</a></li>
         </ul>
       </nav>
 
       <div class="nav-actions">
-        <a href="login.php" class="btn btn-outline">Already a Member? Login</a>
+        <a href="../view/login.php" class="btn btn-outline">Already a Member? Login</a>
       </div>
     </div>
   </header>
