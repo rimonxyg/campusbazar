@@ -24,15 +24,15 @@
       <nav>
         <ul class="nav-menu">
           <li class="nav-item"><a href="../index.php" class="nav-link">Home</a></li>
-          <li class="nav-item"><a href="student_registration.php" class="nav-link active">Student Portal</a></li>
-          <li class="nav-item"><a href="alumni_registration.php" class="nav-link">Alumni Portal</a></li>
-          <li class="nav-item"><a href="teacher.php" class="nav-link">Faculty Portal</a></li>
-          <li class="nav-item"><a href="admin.php" class="nav-link">Admin Portal</a></li>
+          <li class="nav-item"><a href="student_control.php" class="nav-link active">Student Portal</a></li>
+          <li class="nav-item"><a href="alumni_control.php" class="nav-link">Alumni Portal</a></li>
+          <li class="nav-item"><a href="../view/teacher.php" class="nav-link">Faculty Portal</a></li>
+          <li class="nav-item"><a href="../view/admin.php" class="nav-link">Admin Portal</a></li>
         </ul>
       </nav>
 
       <div class="nav-actions">
-        <a href="login.php" class="btn btn-outline">Already Registered? Login</a>
+        <a href="../view/login.php" class="btn btn-outline">Already Registered? Login</a>
       </div>
     </div>
   </header>
