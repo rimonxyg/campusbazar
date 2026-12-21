@@ -106,6 +106,10 @@ CREATE TABLE IF NOT EXISTS student_profiles (
         REFERENCES departments(id)
 );
 
+ALTER TABLE student_profiles
+    ADD COLUMN intent ENUM('buyer','seller','both') NOT NULL DEFAULT 'buyer',
+    ADD COLUMN terms  TINYINT(1) NOT NULL DEFAULT 1;
+
 -- =====================================================
 -- 5. VERIFICATIONS TABLE
 -- Student ID and other verification information
@@ -317,4 +321,13 @@ VALUES
 
 
 
+INSERT INTO universities (name, short_name)
+	VALUES ('American International University-Bangladesh', 'AIUB');
 
+INSERT INTO departments (university_id, name) VALUES
+	((SELECT id FROM universities WHERE short_name='AIUB'), 'CSE'),
+	((SELECT id FROM universities WHERE short_name='AIUB'), 'EEE'),
+	((SELECT id FROM universities WHERE short_name='AIUB'), 'BBA'),
+	((SELECT id FROM universities WHERE short_name='AIUB'), 'IPE'),
+	((SELECT id FROM universities WHERE short_name='AIUB'), 'English'),
+	((SELECT id FROM universities WHERE short_name='AIUB'), 'Law');

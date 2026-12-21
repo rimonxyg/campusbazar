@@ -114,52 +114,70 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["submit"])) {
     if (!$terms) {
         $errors["terms"] = "You must agree to the Campus Code of Conduct.";
     }
-
     // Database operation
     if (empty($errors)) {
 
         $mydb    = new mydb();
         $connobj = $mydb->openConn();
 
-        // Check duplicate email
-        $existing = $mydb->getUserByEmail($connobj, $student_email);
+        // Duplicate check on users table (covers all roles)
+        $existing = $connobj->prepare("SELECT id FROM users WHERE email = ? LIMIT 1");
+        $existing->bind_param("s", $student_email);
+        $existing->execute();
+        $dupRes = $existing->get_result();
+        $existing->close();
 
-        if ($existing && $existing->num_rows > 0) {
+        if ($dupRes && $dupRes->num_rows > 0) {
 
             $errors["student_email"] = "This email is already registered.";
 
         } else {
 
-            $hashedPassword = password_hash($student_password, PASSWORD_DEFAULT);
+            // Resolve FK ids
+            $universityId = $mydb->getUniversityByShortName($connobj, "AIUB");
+            $departmentId = $universityId
+                ? $mydb->getDepartmentByName($connobj, $universityId, $department)
+                : null;
 
-            $result = $mydb->insertStudent(
-                $connobj,
-                $student_name,
-                $student_email,
-                $hashedPassword,
-                $aiub_id,
-                $department,
-                (int)$current_semester,
-                $phone,
-                $intent,
-                $terms
-            );
-
-            if ($result) {
-
-                // SESSION: Store registration success message
-                $_SESSION["student_success"] =
-                    "Registration Successful! Welcome to CampusBazar, " .
-                    htmlspecialchars($student_name, ENT_QUOTES, "UTF-8") . "!";
-
-                $mydb->closeConn($connobj);
-
-                // Redirect to prevent duplicate form submission
-                header("Location: " . $_SERVER["PHP_SELF"]);
-                exit();
-
+            if (!$universityId) {
+                $errors["database"] = "University (AIUB) not found in database.";
+            } elseif (!$departmentId) {
+                $errors["department"] = "Selected department is not configured for AIUB.";
             } else {
-                $errors["database"] = "Registration failed. Please try again.";
+
+                // Derive batch from AIUB ID prefix, e.g. 21-12345-1 → 2021
+                $batchPrefix = substr($aiub_id, 0, 2);
+                $batch = (ctype_digit($batchPrefix)) ? ("20" . $batchPrefix) : null;
+
+                $hashedPassword = password_hash($student_password, PASSWORD_DEFAULT);
+
+                $result = $mydb->insertStudent(
+                    $connobj,
+                    $student_name,
+                    $student_email,
+                    $hashedPassword,
+                    $phone,
+                    $aiub_id,
+                    $universityId,
+                    $departmentId,
+                    $batch,
+                    (string)$current_semester
+                );
+
+                if ($result) {
+
+                    $_SESSION["student_success"] =
+                        "Registration Successful! Welcome to CampusBazar, " .
+                        htmlspecialchars($student_name, ENT_QUOTES, "UTF-8") .
+                        ". Your account is pending verification.";
+
+                    $mydb->closeConn($connobj);
+                    header("Location: " . $_SERVER["PHP_SELF"]);
+                    exit();
+
+                } else {
+                    $errors["database"] = "Registration failed. Please try again.";
+                }
             }
         }
         $mydb->closeConn($connobj);
