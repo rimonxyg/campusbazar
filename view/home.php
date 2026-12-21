@@ -52,7 +52,7 @@ function conditionLabel($type) {
           <li class="nav-item"><a href="#bundles" class="nav-link">Semester Bundles</a></li>
           <li class="nav-item"><a href="controler/student_control.php" class="nav-link">Student Portal</a></li>
           <li class="nav-item"><a href="controler/alumni_control.php" class="nav-link">Alumni Portal</a></li>
-          <li class="nav-item"><a href="controler/teacher_control.php" class="nav-link">Faculty Portal</a></li>
+          <li class="nav-item"><a href="view/teacher.php" class="nav-link">Faculty Portal</a></li>
         </ul>
       </nav>
 
