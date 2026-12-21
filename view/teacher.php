@@ -26,9 +26,9 @@ include "../control/teacher_control.php";
             </a>
             <nav>
                 <ul class="nav-menu">
-                    <li class="nav-item"><a href="index.php" class="nav-link">Home</a></li>
+                    <li class="nav-item"><a href="../index.php" class="nav-link">Home</a></li>
                     <li class="nav-item"><a href="../controler/student_control.php" class="nav-link">Student Portal</a></li>
-                    <li class="nav-item"><a href="../controler/alumni_contorl.php" class="nav-link">Alumni Portal</a></li>
+                    <li class="nav-item"><a href="../controler/alumni_control.php" class="nav-link">Alumni Portal</a></li>
                     <li class="nav-item"><a href="teacher.php" class="nav-link active">Faculty Portal</a></li>
                     <li class="nav-item"><a href="admin.php" class="nav-link">Admin Portal</a></li>
                 </ul>

@@ -125,8 +125,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
       <nav>
         <ul class="nav-menu">
           <li class="nav-item"><a href="../index.php" class="nav-link">Home</a></li>
-          <li class="nav-item"><a href="student_control.php" class="nav-link">Student Portal</a></li>
-          <li class="nav-item"><a href="alumni_control.php" class="nav-link active">Alumni Portal</a></li>
+          <li class="nav-item"><a href="../controler/student_control.php" class="nav-link">Student Portal</a></li>
+          <li class="nav-item"><a href="../controler/alumni_control.php" class="nav-link active">Alumni Portal</a></li>
           <li class="nav-item"><a href="../view/teacher.php" class="nav-link">Faculty Portal</a></li>
           <li class="nav-item"><a href="../view/admin.php" class="nav-link">Admin Portal</a></li>
         </ul>
