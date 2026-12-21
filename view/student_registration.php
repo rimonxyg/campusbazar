@@ -216,7 +216,7 @@
         </div>
 
         <div class="form-footer-nav">
-          <p>Already have an account? <a href="login.php">Sign in here</a></p>
+          <p>Already have an account? <a href="../view/login.php">Sign in here</a></p>
         </div>
       </form>
     </div>
