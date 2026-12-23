@@ -11,6 +11,9 @@ COLLATE utf8mb4_unicode_ci;
 
 USE `user`;
 
+SET NAMES utf8mb4;
+
+
 -- =====================================================
 -- 1. USERS TABLE
 -- Common login information for all user categories
@@ -144,6 +147,7 @@ CREATE TABLE IF NOT EXISTS categories (
     id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(120) NOT NULL,
     slug VARCHAR(150) NOT NULL UNIQUE,
+    icon VARCHAR(20) DEFAULT NULL,
     is_active TINYINT(1) NOT NULL DEFAULT 1,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
@@ -296,47 +300,57 @@ CREATE INDEX idx_listing_courses_course
 -- SEED DATA FOR HOME PAGE
 -- =====================================================
 
--- Categories
-INSERT INTO categories (name, slug, is_active) VALUES
-	('Textbooks', '📚', 1),
-	('Course Notes & Slides', '📝', 1),
-	('Lab & Stationery', '🔬', 1),
-	('Electronics & Calculators', '💻', 1),
-	('Bicycles & Transport', '🚲', 1),
-	('Semester Bundles', '🎁', 1);
+SET NAMES utf8mb4;
+
+-- Categories (slug = ASCII/unique, icon = emoji)
+INSERT INTO categories (name, slug, icon, is_active) VALUES
+    ('Textbooks',                'textbooks',              '📚', 1),
+    ('Course Notes & Slides',    'course-notes-slides',    '📝', 1),
+    ('Lab & Stationery',         'lab-stationery',         '🔬', 1),
+    ('Electronics & Calculators','electronics-calculators','💻', 1),
+    ('Bicycles & Transport',     'bicycles-transport',     '🚲', 1),
+    ('Semester Bundles',         'semester-bundles',       '🎁', 1);
+
 -- Courses
 INSERT INTO courses (course_code, title) VALUES
-	('CSE 3101', 'Algorithms'),
-	('MAT 1205', 'Integral Calculus'),
-	('EEE 2103', 'Electronics Lab'),
-	('MAT 1102', 'Differential Calculus');
+    ('CSE 3101', 'Algorithms'),
+    ('MAT 1205', 'Integral Calculus'),
+    ('EEE 2103', 'Electronics Lab'),
+    ('MAT 1102', 'Differential Calculus');
 
--- Sample users (sellers)
+-- Sample users (sellers) — fake hashes, cannot log in; only for listings.seller_id
 INSERT INTO users (email, password_hash, full_name, phone, role, is_verified, status)
 VALUES
-	('senior1@aiub.edu', '$2y$10$abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ012345', 'Senior Graduating', '01711000001', 'student', 1, 'active'),
-	('alumni1@aiub.edu', '$2y$10$abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ012345', 'Alumni CSE 25', '01711000002', 'alumni', 1, 'active');
+    ('senior1@aiub.edu', '$2y$10$abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ012345', 'Senior Graduating', '01711000001', 'student', 1, 'active'),
+    ('alumni1@aiub.edu', '$2y$10$abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ012345', 'Alumni CSE 25', '01711000002', 'alumni', 1, 'active');
 
+-- Listings — category_id 1-6 (now matches the 6 category rows)
 INSERT INTO listings (seller_id, category_id, title, description, price, condition_type, listing_type, status)
 VALUES
-	(1, 7, 'Full 4th Semester CSE Kit (Data Structures + Algorithms + Lab Manuals)',
-	 'Complete bundle from a graduating senior.', 1450.00, 'good', 'bundle', 'active'),
-	(2, 1, 'Differential & Integral Calculus (Howard Anton, 10th Ed)',
-	 'Like new condition, no markings.', 420.00, 'like_new', 'single', 'active'),
-	(1, 3, 'Breadboard, Digital Multimeter & Component Kit',
-	 'Perfect for EEE lab.', 750.00, 'good', 'bundle', 'active'),
-	(2, 4, 'Casio fx-991EX ClassWiz Scientific Calculator (Original)',
-	 'Original, barely used.', 1100.00, 'like_new', 'single', 'active');
+    (1, 6, 'Full 4th Semester CSE Kit (Data Structures + Algorithms + Lab Manuals)',
+     'Complete bundle from a graduating senior.', 1450.00, 'good', 'bundle', 'active'),
+    (2, 1, 'Differential & Integral Calculus (Howard Anton, 10th Ed)',
+     'Like new condition, no markings.', 420.00, 'like_new', 'single', 'active'),
+    (1, 3, 'Breadboard, Digital Multimeter & Component Kit',
+     'Perfect for EEE lab.', 750.00, 'good', 'bundle', 'active'),
+    (2, 4, 'Casio fx-991EX ClassWiz Scientific Calculator (Original)',
+     'Original, barely used.', 1100.00, 'like_new', 'single', 'active');
 
+-- Link listings to courses so search_api works
+INSERT INTO listing_courses (listing_id, course_id) VALUES
+    (1, 1),
+    (2, 4),
+    (3, 3),
+    (4, 1);
 
-
+-- AIUB university + departments
 INSERT INTO universities (name, short_name)
-	VALUES ('American International University-Bangladesh', 'AIUB');
+    VALUES ('American International University-Bangladesh', 'AIUB');
 
 INSERT INTO departments (university_id, name) VALUES
-	((SELECT id FROM universities WHERE short_name='AIUB'), 'CSE'),
-	((SELECT id FROM universities WHERE short_name='AIUB'), 'EEE'),
-	((SELECT id FROM universities WHERE short_name='AIUB'), 'BBA'),
-	((SELECT id FROM universities WHERE short_name='AIUB'), 'IPE'),
-	((SELECT id FROM universities WHERE short_name='AIUB'), 'English'),
-	((SELECT id FROM universities WHERE short_name='AIUB'), 'Law');
+    ((SELECT id FROM universities WHERE short_name='AIUB'), 'CSE'),
+    ((SELECT id FROM universities WHERE short_name='AIUB'), 'EEE'),
+    ((SELECT id FROM universities WHERE short_name='AIUB'), 'BBA'),
+    ((SELECT id FROM universities WHERE short_name='AIUB'), 'IPE'),
+    ((SELECT id FROM universities WHERE short_name='AIUB'), 'English'),
+    ((SELECT id FROM universities WHERE short_name='AIUB'), 'Law');

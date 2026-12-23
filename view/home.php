@@ -141,8 +141,8 @@ function conditionLabel($type) {
         <div class="category-grid">
           <?php if (!empty($category_counts)): ?>
             <?php foreach ($category_counts as $cat): ?>
-              <a href="login.php?category=<?php echo urlencode($cat["category_name"]); ?>" class="category-item">
-                <span class="category-icon">📚</span>
+              <a href="login.php?category=<?php echo urlencode($cat["category_slug"]); ?>" class="category-item">
+                <span class="category-icon"><?php echo htmlspecialchars($cat["category_icon"] ?? "📚"); ?></span>
                 <span class="category-name"><?php echo htmlspecialchars($cat["category_name"]); ?></span>
                 <span class="category-count"><?php echo (int)$cat["listing_count"]; ?> Listings</span>
               </a>

@@ -69,15 +69,19 @@ class mydb
     // Count of active listings grouped by category name
     function getCategoryCounts($conn)
     {
-        $sql = "SELECT c.name AS category_name,
-                       COUNT(l.id) AS listing_count
-                FROM categories c
-                LEFT JOIN listings l
-                       ON l.category_id = c.id
-                      AND l.status = 'active'
-                WHERE c.is_active = 1
-                GROUP BY c.id
-                ORDER BY c.name ASC";
+        $sql = "SELECT c.id,
+               c.name AS category_name,
+               c.slug AS category_slug,
+               c.icon AS category_icon,
+               COUNT(l.id) AS listing_count
+                    FROM categories c
+                    LEFT JOIN listings l
+                        ON l.category_id = c.id
+                        AND l.status = 'active'
+                    WHERE c.is_active = 1
+                    GROUP BY c.id
+                    ORDER BY c.name ASC
+                ";
 
         $result = $conn->query($sql);
         $rows = [];
@@ -604,7 +608,7 @@ function createRememberToken($conn, $userId, $days = 30)
     }
 }
 
-    function getStudentById($conn, $userId)
+    function ($conn, $userId)
     {
         $sql = "SELECT u.id, u.email, u.full_name, u.phone, u.role, u.status,
                        sp.student_id, sp.batch, sp.semester,
