@@ -492,6 +492,139 @@ class mydb
     {
         $conn->close();
     }
+
+    // Validate and save student avatar
+    // Returns: ["ok"=>true, "filename"=>"..."] or ["ok"=>false, "error"=>"..."]
+    function uploadStudentAvatar($conn, $userId, $file)
+    {
+        // 1. Check upload error
+        if (!isset($file["error"]) || $file["error"] !== UPLOAD_ERR_OK) {
+            return ["ok" => false, "error" => "File upload failed."];
+        }
+
+        // 2. Size limit (2MB)
+        if ($file["size"] > 2 * 1024 * 1024) {
+            return ["ok" => false, "error" => "File too large (max 2MB)."];
+        }
+
+        // 3. Extension whitelist
+        $allowed = ["jpg", "jpeg", "png", "webp"];
+        $ext = strtolower(pathinfo($file["name"], PATHINFO_EXTENSION));
+        if (!in_array($ext, $allowed, true)) {
+            return ["ok" => false, "error" => "Only JPG, PNG, WEBP allowed."];
+        }
+
+        // 4. Real MIME check (not client header)
+        $finfo = finfo_open(FILEINFO_MIME_TYPE);
+        $mime = finfo_file($finfo, $file["tmp_name"]);
+        finfo_close($finfo);
+        $allowedMimes = ["image/jpeg", "image/png", "image/webp"];
+        if (!in_array($mime, $allowedMimes, true)) {
+            return ["ok" => false, "error" => "Invalid image content."];
+        }
+
+        // 5. Random filename, never use user-supplied name
+        $newName = bin2hex(random_bytes(16)) . "." . $ext;
+        $target = __DIR__ . "/../uploads/avatars/" . $newName;
+
+        if (!is_dir(dirname($target))) {
+            mkdir(dirname($target), 0750, true);
+        }
+
+        if (!move_uploaded_file($file["tmp_name"], $target)) {
+            return ["ok" => false, "error" => "Could not save file."];
+        }
+
+        // 6. Update DB
+        $stmt = $conn->prepare(
+            "UPDATE student_profiles SET avatar = ? WHERE user_id = ?"
+        );
+        $stmt->bind_param("si", $newName, $userId);
+        $stmt->execute();
+        $stmt->close();
+
+        return ["ok" => true, "filename" => $newName];
+    }
+
+    function searchListingsByCourse($conn, $keyword, $limit = 8)
+    {
+        $sql = "SELECT l.id, l.title, l.price, l.condition_type,
+                    co.course_code, co.title AS course_title
+                FROM listings l
+                INNER JOIN listing_courses lc ON lc.listing_id = l.id
+                INNER JOIN courses co ON co.id = lc.course_id
+                WHERE l.status = 'active'
+                AND (co.course_code LIKE ? OR co.title LIKE ? OR l.title LIKE ?)
+                ORDER BY l.created_at DESC
+                LIMIT ?";
+
+        $stmt = $conn->prepare($sql);
+        $like = "%" . $keyword . "%";
+        $stmt->bind_param("sssi", $like, $like, $like, $limit);
+        $stmt->execute();
+        $res = $stmt->get_result();
+        $rows = [];
+        while ($row = $res->fetch_assoc()) $rows[] = $row;
+        $stmt->close();
+        return $rows;
+    }
+
+    // Create remember-me token, return raw token (to put in cookie)
+function createRememberToken($conn, $userId, $days = 30)
+{
+    $raw = bin2hex(random_bytes(32));
+    $hash = hash("sha256", $raw);
+    $expires = date("Y-m-d H:i:s", time() + $days * 86400);
+
+    $stmt = $conn->prepare(
+        "INSERT INTO remember_tokens (user_id, token_hash, expires_at) VALUES (?, ?, ?)"
+    );
+    $stmt->bind_param("iss", $userId, $hash, $expires);
+    $stmt->execute();
+    $stmt->close();
+
+    return $raw;
 }
+
+    // Validate cookie token, return user_id or null
+    function validateRememberToken($conn, $raw)
+    {
+        $hash = hash("sha256", $raw);
+        $stmt = $conn->prepare(
+            "SELECT user_id FROM remember_tokens
+            WHERE token_hash = ? AND expires_at > NOW() LIMIT 1"
+        );
+        $stmt->bind_param("s", $hash);
+        $stmt->execute();
+        $res = $stmt->get_result();
+        $row = $res ? $res->fetch_assoc() : null;
+        $stmt->close();
+
+        return $row ? (int)$row["user_id"] : null;
+    }
+}
+
+    function getStudentById($conn, $userId)
+    {
+        $sql = "SELECT u.id, u.email, u.full_name, u.phone, u.role, u.status,
+                       sp.student_id, sp.batch, sp.semester,
+                       sp.intent, sp.avatar,
+                       d.name AS department_name,
+                       un.short_name AS university
+                FROM users u
+                LEFT JOIN student_profiles sp ON sp.user_id = u.id
+                LEFT JOIN departments d ON d.id = sp.department_id
+                LEFT JOIN universities un ON un.id = sp.university_id
+                WHERE u.id = ? AND u.role = 'student'
+                LIMIT 1";
+        $stmt = $conn->prepare($sql);
+        if (!$stmt) { return null; }
+        $stmt->bind_param("i", $userId);
+        $stmt->execute();
+        $res = $stmt->get_result();
+        $row = $res ? $res->fetch_assoc() : null;
+        $stmt->close();
+        return $row;
+    }
 
 ?>

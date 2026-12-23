@@ -110,6 +110,9 @@ ALTER TABLE student_profiles
     ADD COLUMN intent ENUM('buyer','seller','both') NOT NULL DEFAULT 'buyer',
     ADD COLUMN terms  TINYINT(1) NOT NULL DEFAULT 1;
 
+ALTER TABLE student_profiles
+    ADD COLUMN avatar VARCHAR(500) DEFAULT NULL AFTER profile_image;
+
 -- =====================================================
 -- 5. VERIFICATIONS TABLE
 -- Student ID and other verification information
@@ -245,6 +248,15 @@ CREATE TABLE IF NOT EXISTS listing_courses (
     UNIQUE KEY unique_listing_course (listing_id, course_id)
 );
 
+CREATE TABLE IF NOT EXISTS remember_tokens (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    token_hash VARCHAR(255) NOT NULL,
+    expires_at DATETIME NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
 -- =====================================================
 -- 11. INDEXES FOR FASTER SEARCH
 -- =====================================================
@@ -286,15 +298,12 @@ CREATE INDEX idx_listing_courses_course
 
 -- Categories
 INSERT INTO categories (name, slug, is_active) VALUES
-	('Textbooks', 'textbooks', 1),
-	('Course Notes & Slides', 'course-notes', 1),
-	('Lab & Stationery', 'lab-stationery', 1),
-	('Electronics & Calculators', 'electronics', 1),
-	('Bicycles & Transport', 'bicycles', 1),
-	('Hostel & Dorm Room', 'hostel-dorm', 1),
-	('Semester Bundles', 'semester-bundles', 1),
-	('Alumni Donations', 'alumni-donations', 1);
-
+	('Textbooks', '📚', 1),
+	('Course Notes & Slides', '📝', 1),
+	('Lab & Stationery', '🔬', 1),
+	('Electronics & Calculators', '💻', 1),
+	('Bicycles & Transport', '🚲', 1),
+	('Semester Bundles', '🎁', 1);
 -- Courses
 INSERT INTO courses (course_code, title) VALUES
 	('CSE 3101', 'Algorithms'),

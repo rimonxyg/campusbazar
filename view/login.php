@@ -1,38 +1,3 @@
-<?php
-// Initialize form variables
-$role = "student";
-$login_id = "";
-$login_password = "";
-$remember = false;
-
-// Errors and success message
-$errors = [];
-$success_msg = "";
-
-if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    // 1. Retrieve inputs
-    $role = isset($_POST["role"]) ? trim($_POST["role"]) : "student";
-    $login_id = isset($_POST["login_id"]) ? trim($_POST["login_id"]) : "";
-    $login_password = isset($_POST["login_password"]) ? $_POST["login_password"] : "";
-    $remember = isset($_POST["remember"]);
-
-    // 2. Validate Email or ID
-    if (empty($login_id)) {
-        $errors["login_id"] = "Please enter your Email or User ID.";
-    }
-
-    // 3. Validate Password (minimum 8 characters)
-    if (strlen($login_password) < 8) {
-        $errors["login_password"] = "Password must be at least 8 characters long!";
-    }
-
-    // If no errors, success
-    if (empty($errors)) {
-        $role_label = ucfirst($role);
-        $success_msg = "Login Successful! Welcome back to CampusBazar (" . htmlspecialchars($role_label) . ").";
-    }
-}
-?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -59,8 +24,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
       <nav>
         <ul class="nav-menu">
           <li class="nav-item"><a href="../index.php" class="nav-link">Home</a></li>
-          <li class="nav-item"><a href="student_registration.php" class="nav-link">Student Portal</a></li>
-          <li class="nav-item"><a href="alumni_registration.php" class="nav-link">Alumni Portal</a></li>
+          <li class="nav-item"><a href="../controler/student_control.php" class="nav-link">Student Portal</a></li>
+          <li class="nav-item"><a href="../controler/alumni_control.php" class="nav-link">Alumni Portal</a></li>
           <li class="nav-item"><a href="teacher.php" class="nav-link">Faculty Portal</a></li>
           <li class="nav-item"><a href="admin.php" class="nav-link">Admin Portal</a></li>
         </ul>
@@ -79,7 +44,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         <h3>Unified Portal for Students, Teachers, Alumni &amp; Admins</h3>
       </div>
 
-      <!-- Server-side PHP Validation Alert Messages -->
       <?php if (!empty($success_msg)): ?>
         <div class="form-alert form-alert-success">
           <strong>✓ Success!</strong> <?php echo $success_msg; ?>
@@ -97,8 +61,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         </div>
       <?php endif; ?>
 
-      <form action="" method="post" id="loginForm" novalidate>
-        <!-- Role Selection -->
+      <form action="../controler/login_control.php" method="post" id="loginForm" novalidate>
         <div class="role-selector-box">
           <span class="role-selector-title">Select Your Role:</span>
           <div class="role-options">
@@ -155,16 +118,15 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         </fieldset>
 
         <div class="form-actions">
-          <input type="submit" value="Sign In" class="btn-submit">
-          <input type="reset" value="Clear" class="btn-reset">
+          <button type="submit" name="login" class="btn-submit">Sign In</button>
+          <button type="reset" class="btn-reset">Clear</button>
         </div>
 
-        <!-- Registration Link Cards -->
         <div class="register-links-card">
           <h4>New to CampusBazar? Select your role to register:</h4>
           <div class="register-buttons-grid">
-            <a href="student_registration.php" class="register-btn">🎒 Register Student</a>
-            <a href="alumni_registration.php" class="register-btn">🎓 Register Alumni</a>
+            <a href="../controler/student_control.php" class="register-btn">🎒 Register Student</a>
+            <a href="../controler/alumni_control.php" class="register-btn">🎓 Register Alumni</a>
             <a href="teacher.php" class="register-btn">👨‍🏫 Register Faculty</a>
             <a href="admin.php" class="register-btn">🛡️ Register Admin</a>
           </div>
@@ -173,7 +135,5 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     </div>
   </main>
 
-  <!-- Client-side JavaScript turned off for PHP server-side validation testing -->
-  <!-- <script src="js/login.js"></script> -->
 </body>
 </html>

@@ -1,7 +1,4 @@
 <?php
-
-include __DIR__ . "/../view/student_registration.php";
-
 // Start session before any HTML output
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -184,6 +181,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["submit"])) {
         }
         $mydb->closeConn($connobj);
     }
+
+    
 }
+
+include __DIR__ . "/../view/student_registration.php";
 
 ?>

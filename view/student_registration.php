@@ -62,7 +62,7 @@
         </div>
       <?php endif; ?>
 
-      <form action="" method="post" id="studentForm" novalidate>
+      <form action="../controler/student_control.php" method="post" id="studentForm" novalidate>
         <input type="hidden" name="csrf_token"
                value="<?php echo htmlspecialchars($_SESSION["student_csrf_token"]); ?>">
 
