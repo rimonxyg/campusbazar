@@ -48,7 +48,7 @@ if (!isset($_SESSION["email"])) {
 
       <div class="form-actions">
         <a href="viewaccount.php" class="btn-submit">View / Edit Account</a>
-        <a href="searchstudent.php" class="btn-submit">Search Students (AJAX)</a>
+        <a href="searchstudent.php" class="btn-submit">Search Students</a>
       </div>
     </div>
   </main>
