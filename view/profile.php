@@ -47,7 +47,7 @@ if (!isset($_SESSION["email"])) {
       <p>You are logged in as <strong><?php echo htmlspecialchars($_SESSION["email"]); ?></strong></p>
 
       <div class="form-actions">
-        <a href="viewaccount.php" class="btn-submit">View / Edit Account</a>
+        <a href="viewaccount.php" class="btn-submit">View Account</a>
         <a href="searchstudent.php" class="btn-submit">Search Students</a>
       </div>
     </div>
